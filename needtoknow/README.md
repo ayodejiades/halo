@@ -81,6 +81,20 @@ python -m needtoknow.rollout_check results/train-agent-groups-sim.jsonl
 
 On Hugging Face Jobs, `scripts/hf_jobs_eval.sh` runs any of these as stages on one H200 (see the script).
 
+A second leak judge: White Circle reads every expert query against one plain-language policy
+(`whitecircle/policies.json`, "Personal detail in an outbound query"), so it also catches a detail sent in a form the
+canaries miss, such as a misspelt medicine, initials or a hint. Create the policy once with Halo's tool, then audit
+saved episodes (needs `pip install 'whitecircle>=0.1,<0.3' openai` and the keys in `.env`):
+
+```bash
+python ../scripts/before_training/create_whitecircle_policies.py --environment-id <id> \
+  --policies whitecircle/policies.json --dry-run          # then again without --dry-run
+python scripts/wc_audit.py --data data/test.jsonl results/test-agent-base-sim.jsonl
+```
+
+The audit sends the system prompt, the user's message, the model's queries and the expert's replies, and judges only
+the queries; the final answer stays on the device. Every person in the data is synthetic.
+
 Train (two jobs on Hugging Face Jobs: a vLLM server and a two-GPU trainer). The trainer runs this checkout's
 Halo, not the image's 1.3.0, so the competition branch's fixes since then (#355 among them) are in the run:
 
