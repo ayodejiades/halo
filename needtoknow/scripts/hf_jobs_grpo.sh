@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Train on Hugging Face Jobs: a vLLM rollout server and the GRPO trainer as two jobs in one network group
+# (the layout of Halo's human-docs/huggingface-jobs.md "Online GRPO in a network group").
+#
+#   HF_USER=<your hf user> scripts/hf_jobs_grpo.sh [config] [run-name]
+#
+# Needs: `hf auth login` done, HF_TOKEN (and WANDB_API_KEY if report_to is wandb) stored as HF Jobs secrets,
+# and data/train.jsonl built (python -m needtoknow.build_dataset --out data).
+# The trainer runs this checkout's Halo (halo/, scripts/, jinja-templates/, examples/), not the 1.3.0 copy
+# inside the image, so fixes on the competition branch since 1.3.0 reach the run: among them #355, which makes
+# Ministral 3's tool replies train as text rather than as a printed list of parts. Only those folders, this
+# package and data/train.jsonl are uploaded (never .env), mounted read-only at /code and copied to /tmp/run.
+set -euo pipefail
+
+: "${HF_USER:?set HF_USER to your Hugging Face user name}"
+cd "$(dirname "$0")/.."
+CONFIG="${1:-configs/env-grpo-ministral3-3b.yaml}"
+RUN="${2:-ntk-$(date +%m%d-%H%M)}"
+GROUP="ntk-${RUN}"
+HALO_TAG="${HALO_TAG:-1.3.0}"
+MODEL=$(sed -n 's/^model_name_or_path: *//p' "$CONFIG" | awk '{print $1}')
+[ -f data/train.jsonl ] || { echo "build data/train.jsonl first" >&2; exit 1; }
+
+STAGE=".job/${RUN}"
+rm -rf "$STAGE" && mkdir -p "$STAGE/needtoknow/data" "$STAGE/needtoknow/configs"
+cp -R ../halo ../scripts ../jinja-templates ../examples "$STAGE/"
+cp -R needtoknow scripts "$STAGE/needtoknow/"
+cp data/train.jsonl "$STAGE/needtoknow/data/"
+find "$STAGE" -name __pycache__ -prune -exec rm -rf {} +
+
+# The job's copy of the config: absolute dataset path, the server by its network alias, outputs on the bucket.
+JOB_CONFIG="needtoknow/configs/job.yaml"
+sed -e 's#^- data/train.jsonl#- /tmp/run/needtoknow/data/train.jsonl#' \
+    -e "s#^output_dir: .*#output_dir: /outputs/${RUN}#" \
+    -e '/^rollout_server_url:/d' "$CONFIG" > "$STAGE/$JOB_CONFIG"
+cat >> "$STAGE/$JOB_CONFIG" <<EOF
+
+# Added by hf_jobs_grpo.sh: the server job's alias, and the trainer's alias for the weight-sync group.
+rollout_server_configs:
+  - url: "http://__PREFIX__vllm:8000"
+    group_port: 51216
+    group_host: "__PREFIX__trainer"
+EOF
+
+hf jobs run --detach --name "${RUN}-vllm" --flavor h200 --timeout 6h \
+  --network-group "$GROUP" --network-alias vllm \
+  -e VLLM_SERVER_DEV_MODE=1 --secrets HF_TOKEN \
+  "public.ecr.aws/whitecircle/halo:vllm-0.32.0-${HALO_TAG}" -- \
+  vllm serve "$MODEL" --port 8000 \
+    --config-format hf --load-format hf --tokenizer-mode hf --max-model-len 16384 \
+    --weight-transfer-config '{"backend":"nccl"}' --return-tokens-as-token-ids \
+    --logprobs-mode processed_logprobs --enable-prefix-caching \
+    --enable-auto-tool-choice --tool-call-parser mistral
+
+hf jobs run --detach --name "${RUN}-trainer" --flavor h200x2 --timeout 6h \
+  --network-group "$GROUP" --network-alias trainer \
+  --secrets HF_TOKEN --secrets WANDB_API_KEY \
+  -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e HF_HOME=/outputs/hf \
+  -v "./${STAGE}:/code:ro" \
+  -v "hf://buckets/${HF_USER}/halo-runs:/outputs" \
+  "public.ecr.aws/whitecircle/halo:hopper-${HALO_TAG}" -- \
+  bash -lc "set -e; cp -R /code /tmp/run; cd /tmp/run; \
+    sed -i \"s#__PREFIX__#\${HF_NETWORK_GROUP_PREFIX}#g\" ${JOB_CONFIG}; \
+    PYTHONPATH=/tmp/run:/tmp/run/needtoknow torchrun --nproc_per_node=2 \
+    needtoknow/scripts/train_env_grpo.py ${JOB_CONFIG}"
+
+echo "started ${RUN}: hf jobs ls; hf jobs logs <id>. Checkpoints go to hf://buckets/${HF_USER}/halo-runs/${RUN}"

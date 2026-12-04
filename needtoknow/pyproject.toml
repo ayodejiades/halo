@@ -1,0 +1,13 @@
+[project]
+name = "needtoknow"
+version = "0.1.0"
+description = "Train a small on-device model to ask a cloud expert only when it must, and to send it only what it needs."
+requires-python = ">=3.10"
+dependencies = []  # the core is stdlib only; needtoknow.halo_env needs Halo (inside its image)
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["needtoknow*"]

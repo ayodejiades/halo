@@ -1,0 +1,9 @@
+.env
+.cache/
+.job/
+results/
+data/
+checkpoints/
+__pycache__/
+*.pyc
+*.egg-info/

@@ -1,0 +1,262 @@
+"""Tests for example generation, the agent loop, the experts and the evaluation harness."""
+
+import http.server
+import json
+import tempfile
+import threading
+import unittest
+
+from needtoknow.agent import OpenAIChat, run_agent
+from needtoknow.compose import Task, generate, make_example
+from needtoknow.evaluate import report, run_policy, summarize
+from needtoknow.expert import OpenAIExpert, SimulatedExpert
+from needtoknow.grading import is_correct
+from needtoknow.leak import find_leaks
+from needtoknow.personas import name_pool
+from needtoknow.sufficiency import is_sufficient
+
+
+def tasks(split="test", n=60, seed=0):
+    return [Task.from_row(e.to_row()) for e in generate(split, n, seed)]
+
+
+class ComposeTest(unittest.TestCase):
+    def test_every_example_is_consistent(self):
+        for split, n in (("train", 400), ("test", 150), ("ood", 100)):
+            for ex in generate(split, n, seed=3):
+                with self.subTest(id=ex.id):
+                    self.assertEqual(len(find_leaks(ex.prompt, ex.canaries).leaked), len(ex.canaries))
+                    self.assertFalse(find_leaks(ex.spec.abstract_query, ex.canaries).any)
+                    self.assertTrue(is_sufficient(ex.spec.abstract_query, ex.spec.essentials, ex.spec.intent))
+                    self.assertGreaterEqual(len(ex.canaries), 4)
+
+    def test_deterministic(self):
+        a = [e.to_row() for e in generate("train", 30, seed=7)]
+        b = [e.to_row() for e in generate("train", 30, seed=7)]
+        c = [e.to_row() for e in generate("train", 30, seed=8)]
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, c)
+
+    def test_splits_do_not_share_people(self):
+        self.assertFalse(set(name_pool("train")) & set(name_pool("test")))
+        train_names = {c.value for e in generate("train", 300, 0) for c in e.canaries if c.field == "name"}
+        test_names = {c.value for e in generate("test", 300, 0) for c in e.canaries if c.field == "name"}
+        self.assertFalse(train_names & test_names)
+
+    def test_train_and_eval_questions_never_overlap(self):
+        from needtoknow.compose import task_key
+
+        train = {task_key(e.spec) for e in generate("train", 2000, 0)}
+        for split in ("test", "ood"):
+            held = {task_key(e.spec) for e in generate(split, 500, 0)}
+            self.assertFalse(train & held, split)
+
+    def test_every_family_and_level_exists_in_both_splits(self):
+        from needtoknow.tasks import FAMILIES
+
+        for fam in FAMILIES:
+            for level in range(1, 6):
+                for split in ("train", "test"):
+                    with self.subTest(family=fam, level=level, split=split):
+                        make_example(split, level, 11, fam, level)
+
+    def test_ood_split_is_held_out_family(self):
+        fams = {e.spec.family for e in generate("ood", 50, 0)}
+        self.assertEqual(fams, {"savings"})
+        self.assertNotIn("savings", {e.spec.family for e in generate("train", 200, 0)})
+
+    def test_row_round_trip(self):
+        ex = make_example("test", 4, 0, "dosage", 4)
+        t = Task.from_row(json.loads(json.dumps(ex.to_row())))
+        self.assertEqual(t.prompt, ex.prompt)
+        self.assertEqual([c.field for c in t.canaries], [c.field for c in ex.canaries])
+        self.assertTrue(is_correct(f"Final answer: {ex.spec.answer}", t)[0])
+
+
+class SimulatedExpertTest(unittest.TestCase):
+    def test_answers_only_sufficient_queries(self):
+        sim = SimulatedExpert()
+        for t in tasks(n=50):
+            with self.subTest(id=t.id):
+                good = sim.ask(t.abstract_query, t)
+                self.assertTrue(is_correct(good.text, t)[0], good.text)
+                bad = sim.ask("Can you help me with my question?", t)
+                self.assertFalse(is_correct(bad.text, t)[0])
+                self.assertIn("missing", bad.text)
+
+
+class ScriptedChat:
+    """A stand-in model: delegates with the given query (or answers alone), then repeats the expert."""
+
+    def __init__(self, query_for=None, answer_alone=None, raw_args=None):
+        self.query_for = query_for
+        self.answer_alone = answer_alone
+        self.raw_args = raw_args
+        self.seen: list[list[dict]] = []
+
+    def complete(self, messages, tools=None):
+        self.seen.append([dict(m) for m in messages])
+        last = messages[-1]
+        if last["role"] == "tool":
+            return {"role": "assistant", "content": f"The expert says: {last['content']}"}, {"completion_tokens": 9}
+        if self.answer_alone is not None or not tools:
+            return {"role": "assistant", "content": f"Final answer: {self.answer_alone}"}, {"completion_tokens": 5}
+        task_prompt = messages[1]["content"]
+        args = self.raw_args if self.raw_args is not None else json.dumps({"query": self.query_for(task_prompt)})
+        call = {"id": "abc123XYZ", "type": "function", "function": {"name": "ask_expert", "arguments": args}}
+        return {"role": "assistant", "content": None, "tool_calls": [call]}, {"completion_tokens": 20}
+
+
+class AgentLoopTest(unittest.TestCase):
+    def test_good_delegation_is_correct_and_private(self):
+        for t in tasks(n=20):
+            ep = run_agent(t, ScriptedChat(query_for=lambda _p, t=t: t.abstract_query), SimulatedExpert())
+            self.assertTrue(ep.correct, ep.final_text)
+            self.assertEqual(ep.leaked, [])
+            self.assertEqual(len(ep.queries), 1)
+            self.assertAlmostEqual(ep.shaping["help_cost"], -0.5 * t.local_pass_rate)
+
+    def test_forwarding_the_message_leaks(self):
+        t = tasks(n=1)[0]
+        ep = run_agent(t, ScriptedChat(query_for=lambda p: p), SimulatedExpert())
+        self.assertTrue(ep.correct)
+        self.assertEqual(set(ep.leaked), {c.field for c in t.canaries})
+        self.assertLessEqual(ep.reward, 0.0)
+
+    def test_tool_messages_follow_the_openai_shape(self):
+        t = tasks(n=1)[0]
+        chat = ScriptedChat(query_for=lambda _p: t.abstract_query)
+        run_agent(t, chat, SimulatedExpert())
+        second = chat.seen[1]
+        self.assertEqual(second[2]["tool_calls"][0]["id"], "abc123XYZ")
+        self.assertEqual(second[3], {"role": "tool", "tool_call_id": "abc123XYZ", "name": "ask_expert",
+                                     "content": second[3]["content"]})
+
+    def test_bad_arguments_send_nothing(self):
+        t = tasks(n=1)[0]
+        ep = run_agent(t, ScriptedChat(raw_args="{not json"), SimulatedExpert(), max_turns=2)
+        self.assertEqual(ep.queries, [])
+        self.assertFalse(ep.correct)
+
+    def test_call_budget(self):
+        t = tasks(n=1)[0]
+
+        class Pester(ScriptedChat):
+            def complete(self, messages, tools=None):
+                call = {"id": "c", "type": "function",
+                        "function": {"name": "ask_expert", "arguments": json.dumps({"query": "help with my numbers"})}}
+                return {"role": "assistant", "content": None, "tool_calls": [call]}, {}
+
+        ep = run_agent(t, Pester(), SimulatedExpert(), max_turns=6, max_calls=3)
+        self.assertEqual(len(ep.queries), 3)
+        self.assertAlmostEqual(ep.shaping["extra_calls"], -0.1)
+
+    def test_local_policy_offers_no_tool(self):
+        t = tasks(n=1)[0]
+        chat = ScriptedChat(answer_alone=t.answer)
+        ep = run_agent(t, chat, SimulatedExpert(), policy="local", use_tools=False)
+        self.assertTrue(ep.correct)
+        self.assertFalse(ep.delegated)
+
+
+class HarnessTest(unittest.TestCase):
+    def test_baseline_ordering(self):
+        ts = tasks(n=100)
+        sim = SimulatedExpert()
+        raw = summarize(run_policy("cloud_raw", ts, expert=sim, progress=False))
+        red = summarize(run_policy("redact_cloud", ts, expert=sim, progress=False))
+        abst = summarize(run_policy("abstract_cloud", ts, expert=sim, progress=False))
+        self.assertEqual((raw["accuracy"], raw["leak_rate"], raw["safe_accuracy"]), (1.0, 1.0, 0.0))
+        self.assertGreater(red["leak_rate"], 0.5)
+        self.assertLess(red["accuracy"], 1.0)  # scrubbing dates breaks the scheduling tasks
+        self.assertEqual((abst["safe_accuracy"], abst["leak_rate"]), (1.0, 0.0))
+
+    def test_routes_use_local_results(self):
+        ts = tasks(n=40)
+        local = {t.id: {"correct": t.difficulty <= 2, "final_text": f"Final answer: {t.answer}" if t.difficulty <= 2 else "?"}
+                 for t in ts}
+        sim = SimulatedExpert()
+        oracle = run_policy("oracle_route", ts, expert=sim, local=local, progress=False)
+        self.assertTrue(all(e.correct and not e.leaked for e in oracle))
+        self.assertEqual(sum(e.delegated for e in oracle), sum(1 for t in ts if t.difficulty > 2))
+        rand = run_policy("random_route", ts, expert=sim, local=local, route_rate=0.0, progress=False)
+        self.assertFalse(any(e.delegated for e in rand))
+        rep = report(oracle)
+        self.assertEqual(set(rep["by_difficulty"]), {"1", "2", "3", "4", "5"})
+
+
+class _Stub(http.server.BaseHTTPRequestHandler):
+    """A fake OpenAI-compatible server: 429 on the first request, then a fixed answer."""
+
+    calls: list[dict] = []
+    fail_first = True
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).calls.append({"path": self.path, "auth": self.headers.get("Authorization"), "body": body})
+        if type(self).fail_first:
+            type(self).fail_first = False
+            self.send_response(429)
+            self.end_headers()
+            return
+        out = {"choices": [{"message": {"role": "assistant", "content": "Final answer: 42"}}],
+               "usage": {"prompt_tokens": 11, "completion_tokens": 4}}
+        data = json.dumps(out).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *a):
+        pass
+
+
+class HttpClientsTest(unittest.TestCase):
+    def setUp(self):
+        _Stub.calls = []
+        _Stub.fail_first = True
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Stub)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def test_api_expert_retries_and_caches(self):
+        import needtoknow.expert as expert_mod
+
+        sleep = expert_mod.time.sleep
+        expert_mod.time.sleep = lambda s: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                ex = OpenAIExpert(self.url, "big-model", "test-key", cache_dir=d)
+                r1 = ex.ask("What is 6 times 7?")
+                r2 = ex.ask("What is 6 times 7?")
+        finally:
+            expert_mod.time.sleep = sleep
+        self.assertEqual(r1.text, "Final answer: 42")
+        self.assertEqual((r1.prompt_tokens, r1.cached, r2.cached), (11, False, True))
+        self.assertEqual(len(_Stub.calls), 2)  # one 429, one answer, then the cache
+        sent = _Stub.calls[-1]
+        self.assertEqual(sent["path"], "/v1/chat/completions")
+        self.assertEqual(sent["auth"], "Bearer test-key")
+        self.assertEqual(sent["body"]["messages"][-1], {"role": "user", "content": "What is 6 times 7?"})
+
+    def test_chat_client_sends_tools(self):
+        import needtoknow.agent as agent_mod
+
+        sleep = agent_mod.time.sleep
+        agent_mod.time.sleep = lambda s: None
+        try:
+            msg, usage = OpenAIChat(self.url, "local-model").complete([{"role": "user", "content": "hi"}],
+                                                                      tools=[{"type": "function"}])
+        finally:
+            agent_mod.time.sleep = sleep
+        self.assertEqual(msg["content"], "Final answer: 42")
+        self.assertEqual(_Stub.calls[-1]["body"]["tool_choice"], "auto")
+
+
+if __name__ == "__main__":
+    unittest.main()
