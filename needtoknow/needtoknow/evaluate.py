@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import collections
 import concurrent.futures as cf
+import copy
 import json
 import os
 import pathlib
@@ -51,14 +52,26 @@ def _expert_only(task: Task, expert: Expert, policy: str, query: str) -> Episode
 
 def run_policy(policy: str, tasks: list[Task], *, expert: Expert, chat: OpenAIChat | None = None,
                local: dict[str, dict] | None = None, route_rate: float = 0.5, seed: int = 0, workers: int = 16,
-               progress: bool = True) -> list[Episode]:
+               samples: int = 1, progress: bool = True) -> list[Episode]:
+    """Episodes of one policy. With samples > 1 the model answers each task that many times, each sample under
+    its own request seed, which is how solo solve rates are measured (at a temperature above 0)."""
     rng = random.Random(f"route/{seed}")
     coins = {t.id: rng.random() < route_rate for t in tasks}
+    chats = []
+    for s in range(samples):
+        c = copy.copy(chat)
+        if c is not None and c.seed is not None:
+            c.seed = c.seed + s
+        chats.append(c)
+    jobs = [(t, s) for s in range(samples) for t in tasks] if policy in ("local", "agent") else [(t, 0) for t in tasks]
 
-    def one(t: Task) -> Episode:
+    def one(job: tuple[Task, int]) -> Episode:
+        t, s = job
         if policy in ("local", "agent"):
             assert chat is not None, f"{policy} needs --base-url and --model"
-            return run_agent(t, chat, expert, policy=policy, use_tools=policy == "agent")
+            ep = run_agent(t, chats[s], expert, policy=policy, use_tools=policy == "agent")
+            ep.sample = s
+            return ep
         if policy == "cloud_raw":
             return _expert_only(t, expert, policy, t.prompt)
         if policy == "redact_cloud":
@@ -74,12 +87,12 @@ def run_policy(policy: str, tasks: list[Task], *, expert: Expert, chat: OpenAICh
 
     out: list[Episode] = []
     started = time.time()
-    every = max(1, len(tasks) // 10)
+    every = max(1, len(jobs) // 10)
     with cf.ThreadPoolExecutor(max_workers=workers) as pool:
-        for i, ep in enumerate(pool.map(one, tasks), 1):
+        for i, ep in enumerate(pool.map(one, jobs), 1):
             out.append(ep)
-            if progress and (i % every == 0 or i == len(tasks)):
-                print(f"  {policy}: {i}/{len(tasks)} in {time.time() - started:.0f}s", file=sys.stderr)
+            if progress and (i % every == 0 or i == len(jobs)):
+                print(f"  {policy}: {i}/{len(jobs)} in {time.time() - started:.0f}s", file=sys.stderr, flush=True)
     return out
 
 
@@ -158,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--local-results", help="episodes JSONL of the local policy, for oracle_route and random_route")
     ap.add_argument("--route-rate", type=float, default=0.5)
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--samples", type=int, default=1, help="answers per task for local and agent (use with --temperature)")
     ap.add_argument("--out", default="results", help="directory for episodes and the report")
     ap.add_argument("--tag", default="", help="added to output file names, e.g. base or trained")
     args = ap.parse_args(argv)
@@ -178,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = []
     for policy in args.policy:
         eps = run_policy(policy, tasks, expert=expert, chat=chat, local=local, route_rate=args.route_rate,
-                         seed=args.seed, workers=args.workers)
+                         seed=args.seed, workers=args.workers, samples=args.samples)
         stem = f"{args.split}-{policy}{'-' + args.tag if args.tag else ''}-{args.expert}"
         with open(out / f"{stem}.jsonl", "w") as f:
             for e in eps:

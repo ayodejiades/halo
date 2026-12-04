@@ -171,6 +171,16 @@ class HarnessTest(unittest.TestCase):
         self.assertLess(red["accuracy"], 1.0)  # scrubbing dates breaks the scheduling tasks
         self.assertEqual((abst["safe_accuracy"], abst["leak_rate"]), (1.0, 0.0))
 
+    def test_samples_give_each_task_several_answers(self):
+        ts = tasks(n=5)
+
+        class Chat(ScriptedChat):
+            seed = 0
+
+        eps = run_policy("local", ts, expert=SimulatedExpert(), chat=Chat(answer_alone=0), samples=3, progress=False)
+        self.assertEqual(len(eps), 15)
+        self.assertEqual(sorted({e.sample for e in eps}), [0, 1, 2])
+
     def test_routes_use_local_results(self):
         ts = tasks(n=40)
         local = {t.id: {"correct": t.difficulty <= 2, "final_text": f"Final answer: {t.answer}" if t.difficulty <= 2 else "?"}

@@ -90,6 +90,7 @@ class Episode:
     local_tokens: int = 0
     expert_tokens: int = 0
     error: str | None = None
+    sample: int = 0
 
     @property
     def delegated(self) -> bool:
