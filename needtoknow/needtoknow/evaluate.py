@@ -194,7 +194,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tag", default="", help="added to output file names, e.g. base or trained")
     args = ap.parse_args(argv)
 
-    tasks = load_tasks(args.data, args.split, args.n, args.seed)
+    if args.regrade and not args.data:
+        ap.error("--regrade needs --data, the file the episodes were run on")
+    # A regrade scores every saved episode, so it needs every task in the file, whatever -n says.
+    tasks = load_tasks(args.data, args.split, 10**9 if args.regrade else args.n, args.seed)
     if args.regrade:
         rows = []
         for path in args.regrade:

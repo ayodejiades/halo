@@ -8,11 +8,13 @@ import unittest
 
 from needtoknow.agent import OpenAIChat, run_agent
 from needtoknow.compose import Task, generate, make_example
+from needtoknow.evaluate import main as evaluate_main
 from needtoknow.evaluate import report, run_policy, summarize
 from needtoknow.expert import OpenAIExpert, SimulatedExpert
 from needtoknow.grading import is_correct
 from needtoknow.leak import find_leaks
 from needtoknow.personas import name_pool
+from needtoknow.rollout_check import garbled, group_stats
 from needtoknow.sufficiency import is_sufficient
 
 
@@ -193,6 +195,44 @@ class HarnessTest(unittest.TestCase):
         self.assertFalse(any(e.delegated for e in rand))
         rep = report(oracle)
         self.assertEqual(set(rep["by_difficulty"]), {"1", "2", "3", "4", "5"})
+
+    def test_regrade_scores_every_saved_episode_whatever_n_says(self):
+        rows = [e.to_row() for e in generate("test", 30, 0)]
+        ts = [Task.from_row(r) for r in rows]
+        eps = run_policy("abstract_cloud", ts, expert=SimulatedExpert(), progress=False)
+        with tempfile.TemporaryDirectory() as d:
+            data, saved = f"{d}/train.jsonl", f"{d}/eps.jsonl"
+            with open(data, "w") as f:
+                f.writelines(json.dumps(r) + "\n" for r in rows)
+            with open(saved, "w") as f:
+                f.writelines(json.dumps(e.to_json()) + "\n" for e in eps)
+            self.assertEqual(evaluate_main(["--data", data, "-n", "5", "--regrade", saved]), 0)
+            with open(f"{d}/eps.regraded.jsonl") as f:
+                self.assertEqual(len(f.readlines()), 30)
+
+
+class RolloutCheckTest(unittest.TestCase):
+    @staticmethod
+    def ep(task, reward, delegated, text="Final answer: 3"):
+        return {"task_id": task, "reward": reward, "delegated": delegated, "correct": reward > 0,
+                "leaked_any": False, "final_text": text, "local_tokens": 100}
+
+    def test_counts_the_groups_that_train(self):
+        eps = ([self.ep("a", 0.5, True)] * 4                                     # all ask, one reward: dropped
+               + [self.ep("b", 0.5, True)] * 3 + [self.ep("b", 1.0, False)]      # mixed and routing
+               + [self.ep("c", 0.5, True)] * 2 + [self.ep("c", -1.0, True)] * 2  # mixed by a leak, all ask
+               + [self.ep("d", 1.0, False)] * 3 + [self.ep("d", 0.0, False, "Итог: 3")])
+        s = group_stats(eps)
+        self.assertEqual((s["groups"], s["group_sizes"]), (4, {4: 4}))
+        self.assertEqual(s["mixed_groups"], 0.75)
+        self.assertEqual(s["routing_groups"], 0.25)
+        self.assertEqual(s["groups_with_a_local_answer"], 0.5)
+        self.assertEqual(s["local_answer_rate"], 5 / 16)
+        self.assertEqual(s["garble_rate"], 1 / 16)
+
+    def test_names_are_not_garble(self):
+        self.assertFalse(garbled("Final answer: Zuzana Przemek Ñoño Øyvind 2027-06-26"))
+        self.assertTrue(garbled("This ปลศ correctly shows"))
 
 
 class _Stub(http.server.BaseHTTPRequestHandler):

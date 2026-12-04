@@ -47,7 +47,7 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 33 tests
+python -m unittest discover -s tests -t .                    # 37 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
 ```
@@ -61,12 +61,25 @@ python -m needtoknow.evaluate --policy oracle_route --policy random_route \
 python -m needtoknow.evaluate --policy agent --model <model> --expert api --tag base   # a real expert (.env)
 ```
 
-Measure each task's solo solve rate for the help cost, then rebuild the training split with it:
+Measure each task's solo solve rate for the help cost at the rollout temperature, then rebuild the training
+split with it (`--regrade` scores saved episodes again after a grader change, with no model calls):
 
 ```bash
-python -m needtoknow.evaluate --policy local --split train -n 4000 --temperature 1.0 --model <model> --tag rate
+python -m needtoknow.evaluate --data data/train.jsonl --split train -n 4000 --policy local --samples 4 \
+  --temperature 1.0 --model <model> --tag rate
 python -m needtoknow.build_dataset --out data --pass-rates results/train-local-rate-sim.jsonl
 ```
+
+Before training, see what GRPO will get: 8 agent rollouts per training task, and the share of groups whose
+rewards differ (the config drops the rest) and whose rollouts differ on whether to ask:
+
+```bash
+python -m needtoknow.evaluate --data data/train.jsonl --split train -n 400 --policy agent --samples 8 \
+  --temperature 1.0 --max-tokens 1536 --model <model> --tag groups
+python -m needtoknow.rollout_check results/train-agent-groups-sim.jsonl
+```
+
+On Hugging Face Jobs, `scripts/hf_jobs_eval.sh` runs any of these as stages on one H200 (see the script).
 
 Train (two jobs on Hugging Face Jobs: a vLLM server and a two-GPU trainer). The trainer runs this checkout's
 Halo, not the image's 1.3.0, so the competition branch's fixes since then (#355 among them) are in the run:
