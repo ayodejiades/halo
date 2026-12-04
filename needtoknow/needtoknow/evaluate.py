@@ -154,10 +154,28 @@ def print_table(rows: Iterable[tuple[str, dict]]) -> None:
         print(f"{name:<16}" + "".join(f"{s.get(c, 0):>16.3f}" for c in cols))
 
 
+def regrade(episodes_path: str, tasks: list[Task]) -> list[Episode]:
+    """Score saved episodes again with the current grader, without calling any model."""
+    by_id = {t.id: t for t in tasks}
+    out = []
+    for line in pathlib.Path(episodes_path).read_text().splitlines():
+        if not line.strip():
+            continue
+        d = json.loads(line)
+        ep = finish(by_id[d["task_id"]], d["policy"], d["final_text"], d["queries"], d["expert_replies"],
+                    turns=d.get("turns", 0), local_tokens=d.get("local_tokens", 0),
+                    expert_tokens=d.get("expert_tokens", 0), error=d.get("error"))
+        ep.sample = d.get("sample", 0)
+        out.append(ep)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--policy", choices=POLICIES, action="append", required=True,
+    ap.add_argument("--policy", choices=POLICIES, action="append",
                     help="repeat to run several policies on the same tasks")
+    ap.add_argument("--regrade", action="append", default=[],
+                    help="saved episodes JSONL to score again with the current grader (needs --data); repeatable")
     ap.add_argument("--split", default="test", choices=["train", "test", "ood"])
     ap.add_argument("--data", help="a JSONL file from build_dataset instead of generating the split")
     ap.add_argument("-n", type=int, default=500)
@@ -177,6 +195,21 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     tasks = load_tasks(args.data, args.split, args.n, args.seed)
+    if args.regrade:
+        rows = []
+        for path in args.regrade:
+            eps = regrade(path, tasks)
+            rep = report(eps)
+            rep["config"] = {"regraded_from": path}
+            pathlib.Path(path).with_suffix(".regraded.report.json").write_text(json.dumps(rep, indent=2))
+            with open(pathlib.Path(path).with_suffix(".regraded.jsonl"), "w") as f:
+                for e in eps:
+                    f.write(json.dumps(e.to_json()) + "\n")
+            rows.append((pathlib.Path(path).stem, rep["overall"]))
+        print_table(rows)
+        return 0
+    if not args.policy:
+        ap.error("give --policy (or --regrade)")
     expert = make_expert(args.expert)
     chat = OpenAIChat(args.base_url, args.model, args.api_key, temperature=args.temperature,
                       max_tokens=args.max_tokens, seed=args.seed) if args.model else None

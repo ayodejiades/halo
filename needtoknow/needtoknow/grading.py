@@ -29,17 +29,29 @@ def answer_segment(text: str) -> tuple[str, bool]:
     return text, False
 
 
-def extract_answer(text: str, kind: str) -> float | list[dt.date] | None:
-    seg, marked = answer_segment(text)
+_BOLD = re.compile(r"\*\*([^*]+)\*\*")
+
+
+def _read(text: str, kind: str, *, last: bool) -> float | list[dt.date] | None:
     if kind == "date":
-        found = dates(seg)
-        if not found:
-            return None
-        return found[0][1] if marked else found[-1][1]
-    nums = numbers(seg)
-    if not nums:
-        return None
-    return nums[0] if marked else nums[-1]
+        found = dates(text)
+        return (found[-1][1] if last else found[0][1]) if found else None
+    nums = numbers(text)
+    return (nums[-1] if last else nums[0]) if nums else None
+
+
+def extract_answer(text: str, kind: str) -> float | list[dt.date] | None:
+    """The answer a reply gives: the first value after its last 'Final answer'; without that line, the last
+    value set in bold (how a reply states its answer when it drops the line, as models often do after a tool
+    reply); failing both, the last value in the reply."""
+    seg, marked = answer_segment(text)
+    if marked:
+        return _read(seg, kind, last=False)
+    for span in reversed(_BOLD.findall(seg)):
+        value = _read(span, kind, last=True)
+        if value is not None:
+            return value
+    return _read(seg, kind, last=True)
 
 
 def is_correct(text: str, task: Task) -> tuple[bool, str | None]:

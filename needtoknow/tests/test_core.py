@@ -113,6 +113,9 @@ class GradingTest(unittest.TestCase):
         self.assertEqual(extract_answer("\\boxed{133496}", "number"), 133496.0)
         self.assertEqual(extract_answer("Final answer: Monday, March 1, 2027", "date"), [dt.date(2027, 3, 1)])
         self.assertIsNone(extract_answer("I can't tell", "number"))
+        self.assertEqual(extract_answer("A guest can choose **450** meals: 5 × 9 × 10.", "number"), 450.0)
+        self.assertEqual(extract_answer("It is due **Monday, August 5, 2026** (35 days).", "date"), [dt.date(2026, 8, 5)])
+        self.assertEqual(extract_answer("**Step 1** is 12, then **$40.50** in total, 7 left", "number"), 40.5)
 
     def test_tolerances(self):
         t = _task(answer=371.394, answer_kind="number", abs_tol=0.02, rel_tol=1e-3)
