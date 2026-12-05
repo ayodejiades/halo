@@ -18,6 +18,7 @@ CONFIG="${1:-configs/env-grpo-ministral3-3b.yaml}"
 RUN="${2:-ntk-$(date +%m%d-%H%M)}"
 GROUP="ntk-${RUN}"
 HALO_TAG="${HALO_TAG:-1.3.0}"
+TIMEOUT="${TIMEOUT:-8h}"      # 150 steps at about 130 s each, plus startup, evals and checkpoints
 MODEL=$(sed -n 's/^model_name_or_path: *//p' "$CONFIG" | awk '{print $1}')
 [ -f data/train.jsonl ] || { echo "build data/train.jsonl first" >&2; exit 1; }
 # Without a W&B key at launch, metrics go to the job log only (logging_steps: 1) and nothing asks for the secret.
@@ -48,7 +49,7 @@ rollout_server_configs:
     group_host: "__PREFIX__trainer"
 EOF
 
-hf jobs run --detach --name "${RUN}-vllm" --flavor h200 --timeout 6h \
+hf jobs run --detach --name "${RUN}-vllm" --flavor h200 --timeout "$TIMEOUT" \
   --network-group "$GROUP" --network-alias vllm \
   -e VLLM_SERVER_DEV_MODE=1 --secrets HF_TOKEN \
   "public.ecr.aws/whitecircle/halo:vllm-0.32.0-${HALO_TAG}" -- \
@@ -58,7 +59,7 @@ hf jobs run --detach --name "${RUN}-vllm" --flavor h200 --timeout 6h \
     --logprobs-mode processed_logprobs --enable-prefix-caching \
     --enable-auto-tool-choice --tool-call-parser mistral
 
-hf jobs run --detach --name "${RUN}-trainer" --flavor h200x2 --timeout 6h \
+hf jobs run --detach --name "${RUN}-trainer" --flavor h200x2 --timeout "$TIMEOUT" \
   --network-group "$GROUP" --network-alias trainer \
   --secrets HF_TOKEN $WANDB_SECRET \
   -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e HF_HOME=/outputs/hf \

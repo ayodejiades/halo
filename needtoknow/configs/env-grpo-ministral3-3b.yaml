@@ -29,6 +29,7 @@ environment_kwargs:
   leak_scale: 0.5              # and more the larger the share of planted details sent
   help_cost: 0.5               # x the task's measured solo solve rate: asking is cheap only where it is needed
   extra_call_cost: 0.05        # per expert call after the first
+  tool_success_reward: 0.0     # Halo pays 0.05 per successful tool call by default: that would pay the model to ask
   tool_error_penalty: 0.05     # a call with unusable arguments
   turn_overflow_penalty: 0.2   # ran out of turns without an answer
   length_cutoff_penalty: 0.05
