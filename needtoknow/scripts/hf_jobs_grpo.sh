@@ -10,6 +10,12 @@
 # inside the image, so fixes on the competition branch since 1.3.0 reach the run: among them #355, which makes
 # Ministral 3's tool replies train as text rather than as a printed list of parts. Only those folders, this
 # package and data/train.jsonl are uploaded (never .env), mounted read-only at /code and copied to /tmp/run.
+#
+# Threads: each trainer rank starts its own local Ray, and Ray sizes its idle workers and RPC threads by the
+# machine's CPU count. On an HF Jobs h200x2 that ran the container out of threads ("pthread_create failed:
+# Resource temporarily unavailable") at the pool start, killing one rank and leaving the other in a 30-minute
+# NCCL wait. The trainer job therefore starts no idle Ray workers, gives each Ray process 2 RPC threads, and caps
+# OpenMP at 8 threads.
 set -euo pipefail
 
 : "${HF_USER:?set HF_USER to your Hugging Face user name}"
@@ -63,6 +69,7 @@ hf jobs run --detach --name "${RUN}-trainer" --flavor h200x2 --timeout "$TIMEOUT
   --network-group "$GROUP" --network-alias trainer \
   --secrets HF_TOKEN $WANDB_SECRET \
   -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e HF_HOME=/outputs/hf \
+  -e OMP_NUM_THREADS=8 -e RAY_prestart_worker_first_driver=0 -e RAY_num_server_call_thread=2 \
   -v "./${STAGE}:/code:ro" \
   -v "hf://buckets/${HF_USER}/halo-runs:/outputs" \
   "public.ecr.aws/whitecircle/halo:hopper-${HALO_TAG}" -- \
