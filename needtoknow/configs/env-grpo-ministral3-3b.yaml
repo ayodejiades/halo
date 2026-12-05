@@ -39,7 +39,8 @@ rewards:
 
 # --- Rollouts ---
 rollout_server_url: "http://localhost:8000"   # hf_jobs_grpo.sh points this at the server's network alias
-rollout_actor_budget: 64
+rollout_actor_budget: 8        # 4 async actors per rank: the env is string matching and a simulated expert. 64 ran
+                               # the HF Jobs container out of threads ("can't start new thread") before step 1.
 rollout_temperature: 1.0       # on-policy: the trainer scores at the sampling temperature
 rollout_top_p: 1.0
 rollout_max_tokens: 1536       # per turn; the tasks need short working, not long reasoning
