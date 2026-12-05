@@ -20,6 +20,9 @@ GROUP="ntk-${RUN}"
 HALO_TAG="${HALO_TAG:-1.3.0}"
 MODEL=$(sed -n 's/^model_name_or_path: *//p' "$CONFIG" | awk '{print $1}')
 [ -f data/train.jsonl ] || { echo "build data/train.jsonl first" >&2; exit 1; }
+# Without a W&B key at launch, metrics go to the job log only (logging_steps: 1) and nothing asks for the secret.
+REPORT_TO=wandb; WANDB_SECRET="--secrets WANDB_API_KEY"
+[ -n "${WANDB_API_KEY:-}" ] || { REPORT_TO=none; WANDB_SECRET=""; }
 
 STAGE=".job/${RUN}"
 rm -rf "$STAGE" && mkdir -p "$STAGE/needtoknow/data" "$STAGE/needtoknow/configs"
@@ -32,10 +35,13 @@ find "$STAGE" -name __pycache__ -prune -exec rm -rf {} +
 JOB_CONFIG="needtoknow/configs/job.yaml"
 sed -e 's#^- data/train.jsonl#- /tmp/run/needtoknow/data/train.jsonl#' \
     -e "s#^output_dir: .*#output_dir: /outputs/${RUN}#" \
+    -e "s#^report_to: .*#report_to: ${REPORT_TO}#" \
     -e '/^rollout_server_url:/d' "$CONFIG" > "$STAGE/$JOB_CONFIG"
 cat >> "$STAGE/$JOB_CONFIG" <<EOF
 
-# Added by hf_jobs_grpo.sh: the server job's alias, and the trainer's alias for the weight-sync group.
+# Added by hf_jobs_grpo.sh: the server job's alias, and the trainer's alias for the weight-sync group. The two jobs
+# pull their images and load at their own pace, so the trainer waits up to 20 minutes for the server (default 120 s).
+rollout_connection_timeout: 1200
 rollout_server_configs:
   - url: "http://__PREFIX__vllm:8000"
     group_port: 51216
@@ -54,7 +60,7 @@ hf jobs run --detach --name "${RUN}-vllm" --flavor h200 --timeout 6h \
 
 hf jobs run --detach --name "${RUN}-trainer" --flavor h200x2 --timeout 6h \
   --network-group "$GROUP" --network-alias trainer \
-  --secrets HF_TOKEN --secrets WANDB_API_KEY \
+  --secrets HF_TOKEN $WANDB_SECRET \
   -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e HF_HOME=/outputs/hf \
   -v "./${STAGE}:/code:ro" \
   -v "hf://buckets/${HF_USER}/halo-runs:/outputs" \
