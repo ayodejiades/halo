@@ -19,6 +19,7 @@ import json
 import os
 import pathlib
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -57,15 +58,32 @@ PYTHON_TOOL = {
     },
 }
 
-# Runs inside the child: caps CPU seconds and memory, then executes the program read from stdin.
-_RUNNER = '''import resource, sys
+# Runs inside the child: caps CPU seconds and memory, then executes the program read from stdin. As in a REPL, a
+# program ending in a bare expression prints it (models often end with `total` rather than `print(total)`).
+_RUNNER = '''import ast, resource, sys
 for name, value in (("RLIMIT_CPU", {cpu}), ("RLIMIT_AS", {mem})):
     try:
         resource.setrlimit(getattr(resource, name), (value, value))
     except (AttributeError, ValueError, OSError):
         pass
-exec(compile(sys.stdin.read(), "<expert>", "exec"), {{"__name__": "__main__"}})
+tree = ast.parse(sys.stdin.read(), "<expert>")
+last = tree.body[-1] if tree.body else None
+if isinstance(last, ast.Expr) and not (isinstance(last.value, ast.Call) and getattr(last.value.func, "id", "") == "print"):
+    tree.body[-1] = ast.copy_location(ast.Expr(ast.Call(ast.Name("print", ast.Load()), [last.value], [])), last)
+exec(compile(ast.fix_missing_locations(tree), "<expert>", "exec"), {{"__name__": "__main__"}})
 '''
+
+_CODE_BLOCK = re.compile(r"```[ \t]*(?:python3?|py)?[ \t]*\n(.*?)```", re.S | re.I)
+
+
+def code_in_reply(text: str | None) -> str | None:
+    """The Python in a reply's fenced code blocks, joined in order, or None."""
+    blocks = [b for b in _CODE_BLOCK.findall(text or "") if b.strip()]
+    return "\n\n".join(blocks) if blocks else None
+
+
+RAN_YOUR_CODE = ("The code in your reply was run. It printed:\n{out}\n\nUse this output, not a calculation by hand, "
+                 "and end with 'Final answer: <value>'.")
 
 
 def run_python(code: str, *, timeout: float = 10.0, memory_bytes: int = 2 << 30, max_chars: int = 4000) -> str:
@@ -179,8 +197,16 @@ class OpenAIExpert:
             completion_tokens += int(usage.get("completion_tokens", 0))
             msg = data["choices"][0]["message"]
             calls = msg.get("tool_calls") or []
+            content = msg.get("content") or ""
+            if self.tools and not calls and not last and runs == 0 and (code := code_in_reply(content)):
+                # The expert wrote its program into the reply instead of calling the tool. Unrun, its "output" is
+                # made up, so run it, as a code interpreter would, and ask again.
+                runs += 1
+                messages.append({"role": "assistant", "content": content})
+                messages.append({"role": "user", "content": RAN_YOUR_CODE.format(out=run_python(code))})
+                continue
             if not (self.tools and calls) or last:
-                return msg.get("content") or "", prompt_tokens, completion_tokens, runs
+                return content, prompt_tokens, completion_tokens, runs
             messages.append({"role": "assistant", "content": msg.get("content") or None, "tool_calls": calls})
             for call in calls:
                 fn = call.get("function") or {}

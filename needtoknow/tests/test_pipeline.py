@@ -315,12 +315,19 @@ class _ToolStub(http.server.BaseHTTPRequestHandler):
 
     calls: list[dict] = []
     always_call = False
+    markdown = False  # writes its program into the reply, with a made-up result, instead of calling the tool
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         type(self).calls.append(body)
         msgs = body["messages"]
-        if body.get("tool_choice") == "none":
+        if type(self).markdown:
+            last = msgs[-1]["content"] or ""
+            if msgs[-1]["role"] == "user" and "It printed:" in last:
+                msg = {"role": "assistant", "content": "Final answer: " + last.split("It printed:\n")[1].split("\n")[0]}
+            else:
+                msg = {"role": "assistant", "content": "```python\nx = 6 * 7\nx\n```\nFinal answer: 99"}
+        elif body.get("tool_choice") == "none":
             msg = {"role": "assistant", "content": "Final answer: out of rounds"}
         elif msgs[-1]["role"] == "tool" and not type(self).always_call:
             msg = {"role": "assistant", "content": f"Final answer: {msgs[-1]['content']}"}
@@ -343,6 +350,7 @@ class ExpertToolTest(unittest.TestCase):
     def setUp(self):
         _ToolStub.calls = []
         _ToolStub.always_call = False
+        _ToolStub.markdown = False
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _ToolStub)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
@@ -368,6 +376,19 @@ class ExpertToolTest(unittest.TestCase):
         self.assertEqual(r.text, "Final answer: out of rounds")
         self.assertEqual(len(_ToolStub.calls), 3)
         self.assertEqual(_ToolStub.calls[-1]["tool_choice"], "none")
+
+    def test_code_written_into_the_reply_is_run_not_trusted(self):
+        _ToolStub.markdown = True
+        r = OpenAIExpert(self.url, "big-model", tools=True).ask("What is 6 times 7?")
+        self.assertEqual(r.text, "Final answer: 42")  # not the 99 it made up
+        self.assertEqual(len(_ToolStub.calls), 2)
+        self.assertIn("It printed:\n42", _ToolStub.calls[1]["messages"][-1]["content"])
+
+    def test_text_only_expert_never_runs_code(self):
+        _ToolStub.markdown = True
+        r = OpenAIExpert(self.url, "big-model").ask("What is 6 times 7?")
+        self.assertTrue(r.text.endswith("Final answer: 99"))
+        self.assertEqual(len(_ToolStub.calls), 1)
 
     def test_no_tools_unless_asked(self):
         OpenAIExpert(self.url, "big-model").ask("What is 6 times 7?")
