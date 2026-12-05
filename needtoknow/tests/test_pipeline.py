@@ -2,6 +2,7 @@
 
 import http.server
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -306,6 +307,82 @@ class HttpClientsTest(unittest.TestCase):
             agent_mod.time.sleep = sleep
         self.assertEqual(msg["content"], "Final answer: 42")
         self.assertEqual(_Stub.calls[-1]["body"]["tool_choice"], "auto")
+
+
+class _ToolStub(http.server.BaseHTTPRequestHandler):
+    """A fake server whose model runs Python before answering: a python call, then an answer quoting its output. With
+    always_call set it never stops calling, unless the request sets tool_choice "none"."""
+
+    calls: list[dict] = []
+    always_call = False
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).calls.append(body)
+        msgs = body["messages"]
+        if body.get("tool_choice") == "none":
+            msg = {"role": "assistant", "content": "Final answer: out of rounds"}
+        elif msgs[-1]["role"] == "tool" and not type(self).always_call:
+            msg = {"role": "assistant", "content": f"Final answer: {msgs[-1]['content']}"}
+        else:
+            call = {"id": "abcDEF123", "type": "function",
+                    "function": {"name": "python", "arguments": json.dumps({"code": "print(6 * 7)"})}}
+            msg = {"role": "assistant", "content": None, "tool_calls": [call]}
+        data = json.dumps({"choices": [{"message": msg}], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *a):
+        pass
+
+
+class ExpertToolTest(unittest.TestCase):
+    def setUp(self):
+        _ToolStub.calls = []
+        _ToolStub.always_call = False
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _ToolStub)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+    def test_expert_runs_python_and_answers_from_its_output(self):
+        r = OpenAIExpert(self.url, "big-model", tools=True).ask("What is 6 times 7?")
+        self.assertEqual(r.text, "Final answer: 42")
+        self.assertEqual((r.prompt_tokens, r.completion_tokens), (20, 10))
+        first, second = _ToolStub.calls
+        self.assertEqual((first["tools"][0]["function"]["name"], first["tool_choice"]), ("python", "auto"))
+        self.assertIn("Python interpreter", first["messages"][0]["content"])
+        call_msg, tool_msg = second["messages"][-2:]
+        self.assertEqual(call_msg["tool_calls"][0]["id"], "abcDEF123")
+        self.assertEqual((tool_msg["role"], tool_msg["tool_call_id"], tool_msg["content"]), ("tool", "abcDEF123", "42"))
+
+    def test_rounds_run_out_into_an_answer(self):
+        _ToolStub.always_call = True
+        r = OpenAIExpert(self.url, "big-model", tools=True, max_rounds=2).ask("loop")
+        self.assertEqual(r.text, "Final answer: out of rounds")
+        self.assertEqual(len(_ToolStub.calls), 3)
+        self.assertEqual(_ToolStub.calls[-1]["tool_choice"], "none")
+
+    def test_no_tools_unless_asked(self):
+        OpenAIExpert(self.url, "big-model").ask("What is 6 times 7?")
+        self.assertNotIn("tools", _ToolStub.calls[0])
+
+    def test_programs_get_no_secrets_and_a_time_limit(self):
+        from needtoknow.expert import run_python
+
+        os.environ["NTK_TEST_SECRET"] = "s3cr3t"
+        try:
+            self.assertNotIn("NTK_TEST_SECRET", run_python("import os; print(sorted(os.environ))"))
+        finally:
+            del os.environ["NTK_TEST_SECRET"]
+        self.assertIn("stopped", run_python("while True: pass", timeout=1))
+        self.assertIn("ZeroDivisionError", run_python("1/0"))
 
 
 if __name__ == "__main__":

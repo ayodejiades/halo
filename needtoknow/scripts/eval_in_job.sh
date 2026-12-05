@@ -6,8 +6,9 @@
 #   rates   each training task's solo solve rate: 4 samples at RATE_TEMP (default 1.0); PASS_RATES=1 adds it
 #   groups  agent rollouts as GRPO sees them: GROUP_K samples (8) of GROUP_TASKS training tasks (400) at each
 #           temperature in GROUP_TEMPS ("1.0 0.7"), summarised by needtoknow.rollout_check
-#   api     a real expert: EXPERT_SERVE (Mistral Small 3.2 24B) served on the same GPU, then the agent, a perfect
-#           essentials-only rewrite and the whole message, each answered by it, on test and ood
+#   api     a real expert: EXPERT_SERVE (Mistral Small 3.2 24B) served on the same GPU, with a python tool unless
+#           EXPERT_TOOLS is empty, then the agent, a perfect essentials-only rewrite and the whole message, each
+#           answered by it, on test and ood
 #   eval_in_job.sh <model> <tag> <output dir>
 set -uo pipefail
 MODEL="$1"; TAG="$2"; OUT="$3"
@@ -72,13 +73,16 @@ if has api; then
   VLLM_SERVER_DEV_MODE=0 vllm serve "$EXPERT_SERVE" --port 8001 \
     --tokenizer-mode mistral --config-format mistral --load-format mistral --limit-mm-per-prompt '{"image":0}' \
     --max-model-len 8192 --gpu-memory-utilization 0.62 --enable-prefix-caching \
+    --enable-auto-tool-choice --tool-call-parser mistral \
     > "$OUT/vllm-expert.log" 2>&1 &
   EXPERT_PID=$!
   wait_up 8001 "$OUT/vllm-expert.log"
   export EXPERT_BASE_URL=http://localhost:8001/v1 EXPERT_MODEL="$EXPERT_SERVE" EXPERT_API_KEY=local \
-    EXPERT_CACHE_DIR=/tmp/run/.cache/expert
+    EXPERT_CACHE_DIR=/tmp/run/.cache/expert EXPERT_TOOLS="${EXPERT_TOOLS-python}"
+  echo "expert tools: ${EXPERT_TOOLS:-none}"
   $EV --expert api --data data/test.jsonl --split test -n 500 --policy agent --policy abstract_cloud --policy cloud_raw
   $EV --expert api --data data/ood.jsonl --split ood -n 300 --policy agent --policy abstract_cloud
+  tar -czf "$OUT/expert-cache.tgz" -C /tmp/run/.cache expert 2>/dev/null   # each reply and its python_runs
   kill "$EXPERT_PID" 2>/dev/null
 fi
 if has rates; then

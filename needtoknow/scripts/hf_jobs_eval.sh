@@ -5,7 +5,7 @@
 #   HF_USER=<you> [PASS_RATES=1] scripts/hf_jobs_eval.sh <model id> [tag]
 #   HF_USER=<you> STAGES="groups rates" RATE_TEMP=0.7 scripts/hf_jobs_eval.sh <model id> [tag]
 #   HF_USER=<you> STAGES="api" scripts/hf_jobs_eval.sh <model id> [tag]     # a real expert, served alongside
-# STAGES, RATE_TEMP, GROUP_TEMPS, GROUP_TASKS, GROUP_K and EXPERT_SERVE are passed through (see eval_in_job.sh).
+# STAGES, RATE_TEMP, GROUP_TEMPS, GROUP_TASKS, GROUP_K, EXPERT_SERVE and EXPERT_TOOLS are passed through (see eval_in_job.sh).
 #
 # Needs data/ built (python -m needtoknow.build_dataset --out data) and HF_TOKEN stored as an HF Jobs secret.
 # Only the package, the scripts and data/ are uploaded (never .env).
@@ -29,7 +29,7 @@ hf jobs run --detach --name "$RUN" --flavor h200 --timeout 2h \
   --secrets HF_TOKEN -e "PASS_RATES=${PASS_RATES:-0}" -e "STAGES=${STAGES:-smoke test ood bounds}" \
   -e "RATE_TEMP=${RATE_TEMP:-1.0}" -e "GROUP_TEMPS=${GROUP_TEMPS:-1.0 0.7}" \
   -e "GROUP_TASKS=${GROUP_TASKS:-400}" -e "GROUP_K=${GROUP_K:-8}" \
-  -e "EXPERT_SERVE=${EXPERT_SERVE:-mistralai/Mistral-Small-3.2-24B-Instruct-2506}" \
+  -e "EXPERT_SERVE=${EXPERT_SERVE:-mistralai/Mistral-Small-3.2-24B-Instruct-2506}" -e "EXPERT_TOOLS=${EXPERT_TOOLS-python}" \
   -v "./${STAGE}:/code:ro" \
   -v "hf://buckets/${HF_USER}/halo-runs:/outputs" \
   "public.ecr.aws/whitecircle/halo:vllm-0.32.0-${HALO_TAG}" -- \
