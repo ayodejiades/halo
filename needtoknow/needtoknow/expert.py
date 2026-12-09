@@ -76,6 +76,18 @@ exec(compile(ast.fix_missing_locations(tree), "<expert>", "exec"), {{"__name__":
 _CODE_BLOCK = re.compile(r"```[ \t]*(?:python3?|py)?[ \t]*\n(.*?)```", re.S | re.I)
 
 
+def reply_text(content) -> str:
+    """A chat message's visible text. A reasoning model such as Mistral Large 4 returns a list of parts: its working
+    in "thinking" parts, then "text" parts. Only the text parts are its answer."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(p.get("text") or "" for p in content if isinstance(p, dict) and p.get("type") == "text")
+    return str(content)
+
+
 def code_in_reply(text: str | None) -> str | None:
     """The Python in a reply's fenced code blocks, joined in order, or None."""
     blocks = [b for b in _CODE_BLOCK.findall(text or "") if b.strip()]
@@ -166,12 +178,14 @@ class OpenAIExpert:
 
     @classmethod
     def from_env(cls, **kw) -> "OpenAIExpert":
-        """EXPERT_BASE_URL, EXPERT_MODEL, EXPERT_API_KEY and EXPERT_TOOLS (python), as .env.example lists them."""
+        """EXPERT_BASE_URL, EXPERT_MODEL, EXPERT_API_KEY, EXPERT_TOOLS (python) and EXPERT_RETRIES (6), as .env.example
+        lists them."""
         try:
             base, model = os.environ["EXPERT_BASE_URL"], os.environ["EXPERT_MODEL"]
         except KeyError as e:
             raise SystemExit(f"set {e.args[0]} (see .env.example) to use the API expert") from None
         kw.setdefault("tools", os.environ.get("EXPERT_TOOLS", "").strip().lower() == "python")
+        kw.setdefault("retries", int(os.environ.get("EXPERT_RETRIES") or 6))
         return cls(base, model, os.environ.get("EXPERT_API_KEY"),
                    cache_dir=kw.pop("cache_dir", os.environ.get("EXPERT_CACHE_DIR", ".cache/expert")), **kw)
 
@@ -197,7 +211,7 @@ class OpenAIExpert:
             completion_tokens += int(usage.get("completion_tokens", 0))
             msg = data["choices"][0]["message"]
             calls = msg.get("tool_calls") or []
-            content = msg.get("content") or ""
+            content = reply_text(msg.get("content"))
             if self.tools and not calls and not last and runs == 0 and (code := code_in_reply(content)):
                 # The expert wrote its program into the reply instead of calling the tool. Unrun, its "output" is
                 # made up, so run it, as a code interpreter would, and ask again.
@@ -256,6 +270,7 @@ class OpenAIExpert:
         last: Exception | None = None
         for attempt in range(self.retries):
             req = urllib.request.Request(f"{self.base_url}/chat/completions", body, headers)
+            wait = min(60.0, 2 ** attempt + random.random())
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
                     return json.loads(r.read())
@@ -264,9 +279,14 @@ class OpenAIExpert:
                 e.close()
                 if e.code not in (408, 409, 425, 429, 500, 502, 503, 504):
                     raise
+                try:  # a rate-limited cloud API says how long to back off
+                    wait = min(60.0, max(wait, float(e.headers.get("Retry-After") or 0)))
+                except (TypeError, ValueError):
+                    pass
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 last = e
-            time.sleep(min(60.0, 2 ** attempt + random.random()))
+            if attempt + 1 < self.retries:
+                time.sleep(wait)
         assert last is not None
         raise last
 

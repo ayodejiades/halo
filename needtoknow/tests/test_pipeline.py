@@ -241,6 +241,8 @@ class _Stub(http.server.BaseHTTPRequestHandler):
 
     calls: list[dict] = []
     fail_first = True
+    retry_after: str | None = None
+    content: object = "Final answer: 42"
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -248,9 +250,11 @@ class _Stub(http.server.BaseHTTPRequestHandler):
         if type(self).fail_first:
             type(self).fail_first = False
             self.send_response(429)
+            if type(self).retry_after is not None:
+                self.send_header("Retry-After", type(self).retry_after)
             self.end_headers()
             return
-        out = {"choices": [{"message": {"role": "assistant", "content": "Final answer: 42"}}],
+        out = {"choices": [{"message": {"role": "assistant", "content": type(self).content}}],
                "usage": {"prompt_tokens": 11, "completion_tokens": 4}}
         data = json.dumps(out).encode()
         self.send_response(200)
@@ -267,6 +271,8 @@ class HttpClientsTest(unittest.TestCase):
     def setUp(self):
         _Stub.calls = []
         _Stub.fail_first = True
+        _Stub.retry_after = None
+        _Stub.content = "Final answer: 42"
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Stub)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.server.server_address[1]}/v1"
@@ -294,6 +300,33 @@ class HttpClientsTest(unittest.TestCase):
         self.assertEqual(sent["path"], "/v1/chat/completions")
         self.assertEqual(sent["auth"], "Bearer test-key")
         self.assertEqual(sent["body"]["messages"][-1], {"role": "user", "content": "What is 6 times 7?"})
+
+    def test_api_expert_waits_as_long_as_a_rate_limit_asks(self):
+        import needtoknow.expert as expert_mod
+
+        _Stub.retry_after = "7"
+        waits: list[float] = []
+        sleep = expert_mod.time.sleep
+        expert_mod.time.sleep = waits.append
+        try:
+            r = OpenAIExpert(self.url, "big-model", "test-key").ask("What is 6 times 7?")
+        finally:
+            expert_mod.time.sleep = sleep
+        self.assertEqual(r.text, "Final answer: 42")
+        self.assertEqual(len(waits), 1)
+        self.assertGreaterEqual(waits[0], 7.0)  # Retry-After, not the first backoff of about 1 s
+
+    def test_api_expert_answers_with_the_text_parts_of_a_reasoning_reply(self):
+        import needtoknow.expert as expert_mod
+
+        _Stub.fail_first = False
+        _Stub.content = [{"type": "thinking", "closed": True,
+                          "thinking": [{"type": "text", "text": "6 x 7 is 42, the user's name was Ada"}]},
+                         {"type": "text", "text": "Final answer: "}, {"type": "text", "text": "42"}]
+        r = OpenAIExpert(self.url, "reasoning-model").ask("What is 6 times 7?")
+        self.assertEqual(r.text, "Final answer: 42")  # the working stays out of the answer
+        self.assertEqual(expert_mod.reply_text(None), "")
+        self.assertEqual(expert_mod.reply_text("plain"), "plain")
 
     def test_chat_client_sends_tools(self):
         import needtoknow.agent as agent_mod
