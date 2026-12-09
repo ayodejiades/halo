@@ -3,6 +3,9 @@
 # (the layout of Halo's human-docs/huggingface-jobs.md "Online GRPO in a network group").
 #
 #   HF_USER=<your hf user> scripts/hf_jobs_grpo.sh [config] [run-name]
+#   HF_USER=... RESUME_FROM=<run>/checkpoint-25 scripts/hf_jobs_grpo.sh [config] [new-run-name]
+#     continues a stopped run from a checkpoint in the bucket (weights, LR schedule and pending rollouts; the
+#     optimizer restarts, since checkpoints are save_only_model). The new run writes to its own folder.
 #
 # Needs: `hf auth login` done, HF_TOKEN (and WANDB_API_KEY if report_to is wandb) stored as HF Jobs secrets,
 # and data/train.jsonl built (python -m needtoknow.build_dataset --out data).
@@ -49,6 +52,7 @@ cat >> "$STAGE/$JOB_CONFIG" <<EOF
 # Added by hf_jobs_grpo.sh: the server job's alias, and the trainer's alias for the weight-sync group. The two jobs
 # pull their images and load at their own pace, so the trainer waits up to 20 minutes for the server (default 120 s).
 rollout_connection_timeout: 1200
+${RESUME_FROM:+resume_from_checkpoint: /outputs/${RESUME_FROM}}
 rollout_server_configs:
   - url: "http://__PREFIX__vllm:8000"
     group_port: 51216
