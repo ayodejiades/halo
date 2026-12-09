@@ -22,6 +22,7 @@ import asyncio
 import json
 import os
 import pathlib
+import re
 import sys
 import types
 
@@ -34,8 +35,9 @@ def _load_dotenv(path: pathlib.Path) -> None:
         return
     for line in path.read_text().splitlines():
         key, sep, value = line.strip().partition("=")
+        value = re.sub(r"(^|\s+)#.*$", "", value).strip().strip('"').strip("'")  # an inline comment is not a value
         if sep and key and not key.startswith("#") and value and key not in os.environ:
-            os.environ[key] = value.strip().strip('"').strip("'")
+            os.environ[key] = value
 
 
 def _bare_halo() -> None:
