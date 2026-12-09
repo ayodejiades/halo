@@ -9,6 +9,9 @@
 #   api     a real expert: EXPERT_SERVE (Mistral Small 3.2 24B) served on the same GPU, with a python tool unless
 #           EXPERT_TOOLS is empty, then the agent, a perfect essentials-only rewrite and the whole message, each
 #           answered by it, on test and ood
+#   cloud   the same three policies with a cloud expert: CLOUD_MODEL at CLOUD_BASE_URL (Mistral's API and
+#           mistral-large-4-0 by default), the key from the EXPERT_API_KEY job secret, a python tool unless
+#           EXPERT_TOOLS is empty. Tagged <tag>-cloud; CLOUD_WORKERS (16) episodes at a time, for the API's rate limit
 #   eval_in_job.sh <model> <tag> <output dir>
 set -uo pipefail
 MODEL="$1"; TAG="$2"; OUT="$3"
@@ -16,6 +19,7 @@ STAGES="${STAGES:-smoke test ood bounds}"
 [ "${PASS_RATES:-0}" = 1 ] && STAGES="$STAGES rates"
 has() { [[ " $STAGES " == *" $1 "* ]]; }
 EXPERT_SERVE="${EXPERT_SERVE:-mistralai/Mistral-Small-3.2-24B-Instruct-2506}"
+CLOUD_KEY="${EXPERT_API_KEY:-}"   # the cloud stage's secret, kept before the api stage sets EXPERT_API_KEY=local
 LOCAL_UTIL=0.9; has api && LOCAL_UTIL=0.25   # the expert takes most of the GPU
 mkdir -p "$OUT"
 cp -R /code /tmp/run && cd /tmp/run
@@ -84,6 +88,22 @@ if has api; then
   $EV --expert api --data data/ood.jsonl --split ood -n 300 --policy agent --policy abstract_cloud
   tar -czf "$OUT/expert-cache.tgz" -C /tmp/run/.cache expert 2>/dev/null   # each reply and its python_runs
   kill "$EXPERT_PID" 2>/dev/null
+fi
+if has cloud; then
+  CLOUD_BASE_URL="${CLOUD_BASE_URL:-https://api.mistral.ai/v1}"; CLOUD_MODEL="${CLOUD_MODEL:-mistral-large-4-0}"
+  echo "=== cloud expert: $CLOUD_MODEL at $CLOUD_BASE_URL"
+  if [ -z "$CLOUD_KEY" ]; then
+    echo "cloud stage skipped: no EXPERT_API_KEY secret"
+  else
+    CEV="python3 -m needtoknow.evaluate --model $MODEL --tag ${TAG}-cloud --out $OUT --workers ${CLOUD_WORKERS:-16}"
+    CENV=(EXPERT_BASE_URL="$CLOUD_BASE_URL" EXPERT_MODEL="$CLOUD_MODEL" EXPERT_API_KEY="$CLOUD_KEY" EXPERT_RETRIES=10
+          EXPERT_CACHE_DIR=/tmp/run/.cache/expert-cloud EXPERT_TOOLS="${EXPERT_TOOLS-python}")
+    echo "expert tools: ${EXPERT_TOOLS-python}"
+    env "${CENV[@]}" $CEV --expert api --data data/test.jsonl --split test -n 500 \
+      --policy agent --policy abstract_cloud --policy cloud_raw
+    env "${CENV[@]}" $CEV --expert api --data data/ood.jsonl --split ood -n 300 --policy agent --policy abstract_cloud
+    tar -czf "$OUT/expert-cloud-cache.tgz" -C /tmp/run/.cache expert-cloud 2>/dev/null
+  fi
 fi
 if has rates; then
   echo "=== solo solve rates on the training split (4 samples at temperature ${RATE_TEMP:-1.0})"

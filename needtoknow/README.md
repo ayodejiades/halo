@@ -49,7 +49,7 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 37 tests
+python -m unittest discover -s tests -t .                    # 44 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
 ```
@@ -81,7 +81,14 @@ python -m needtoknow.evaluate --data data/train.jsonl --split train -n 400 --pol
 python -m needtoknow.rollout_check results/train-agent-groups-sim.jsonl
 ```
 
-On Hugging Face Jobs, `scripts/hf_jobs_eval.sh` runs any of these as stages on one H200 (see the script).
+On Hugging Face Jobs, `scripts/hf_jobs_eval.sh` runs any of these as stages on one H200 (see the script). Two
+stages swap the simulated expert for a real one that has never seen the training data: `api` serves Mistral Small
+3.2 24B beside the model, and `cloud` calls Mistral's API (`EXPERT_BASE_URL`, `EXPERT_MODEL` and `EXPERT_API_KEY`
+from `.env`; the key goes to the job as an HF Jobs secret). Both give the expert a Python tool for its arithmetic:
+
+```bash
+HF_USER=<you> STAGES="cloud" scripts/hf_jobs_eval.sh <model> <tag>
+```
 
 A second leak judge: White Circle reads every expert query against one plain-language policy
 (`whitecircle/policies.json`, "Personal detail in an outbound query"), so it also catches a detail sent in a form the

@@ -5,7 +5,10 @@
 #   HF_USER=<you> [PASS_RATES=1] scripts/hf_jobs_eval.sh <model id> [tag]
 #   HF_USER=<you> STAGES="groups rates" RATE_TEMP=0.7 scripts/hf_jobs_eval.sh <model id> [tag]
 #   HF_USER=<you> STAGES="api" scripts/hf_jobs_eval.sh <model id> [tag]     # a real expert, served alongside
+#   HF_USER=<you> STAGES="cloud" scripts/hf_jobs_eval.sh <model id> [tag]   # a cloud expert (Mistral's API)
 # STAGES, RATE_TEMP, GROUP_TEMPS, GROUP_TASKS, GROUP_K, EXPERT_SERVE and EXPERT_TOOLS are passed through (see eval_in_job.sh).
+# The cloud stage reads EXPERT_BASE_URL, EXPERT_MODEL and EXPERT_API_KEY from the environment or .env and hands the
+# key to the job as an HF Jobs secret, so it never reaches the job's command line, its env list or the upload.
 #
 # Needs data/ built (python -m needtoknow.build_dataset --out data) and HF_TOKEN stored as an HF Jobs secret.
 # Only the package, the scripts and data/ are uploaded (never .env).
@@ -25,7 +28,19 @@ cp -R needtoknow scripts "$STAGE/"
 cp data/test.jsonl data/ood.jsonl data/train.jsonl "$STAGE/data/"
 find "$STAGE" -name __pycache__ -prune -exec rm -rf {} +
 
-hf jobs run --detach --name "$RUN" --flavor h200 --timeout 2h \
+CLOUD=()
+if [[ " ${STAGES:-} " == *" cloud "* ]]; then
+  env_value() { [ -f .env ] && sed -n "s/^$1=//p" .env | tail -1 | sed -e 's/[[:space:]]*#.*$//' -e 's/[[:space:]]*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//'; }
+  : "${EXPERT_API_KEY:=$(env_value EXPERT_API_KEY)}"
+  : "${EXPERT_BASE_URL:=$(env_value EXPERT_BASE_URL)}"
+  : "${EXPERT_MODEL:=$(env_value EXPERT_MODEL)}"
+  [ -n "$EXPERT_API_KEY" ] || { echo "the cloud stage needs EXPERT_API_KEY (in .env or the environment)" >&2; exit 1; }
+  export EXPERT_API_KEY
+  CLOUD=(--secrets EXPERT_API_KEY -e "CLOUD_BASE_URL=${EXPERT_BASE_URL:-https://api.mistral.ai/v1}"
+         -e "CLOUD_MODEL=${EXPERT_MODEL:-mistral-large-4-0}" -e "CLOUD_WORKERS=${CLOUD_WORKERS:-16}")
+fi
+
+hf jobs run --detach --name "$RUN" --flavor h200 --timeout 2h ${CLOUD[@]+"${CLOUD[@]}"} \
   --secrets HF_TOKEN -e "PASS_RATES=${PASS_RATES:-0}" -e "STAGES=${STAGES:-smoke test ood bounds}" \
   -e "RATE_TEMP=${RATE_TEMP:-1.0}" -e "GROUP_TEMPS=${GROUP_TEMPS:-1.0 0.7}" \
   -e "GROUP_TASKS=${GROUP_TASKS:-400}" -e "GROUP_K=${GROUP_K:-8}" \
