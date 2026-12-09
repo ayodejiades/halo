@@ -27,7 +27,9 @@ environment_kwargs:
   expert_max_calls: 3
   leak_base: 1.0               # any leak costs at least the whole objective: no answer pays for sending a detail
   leak_scale: 0.5              # and more the larger the share of planted details sent
-  help_cost: 0.5               # x the task's measured solo solve rate: asking is cheap only where it is needed
+  help_cost: 1.0               # x the task's measured solo solve rate: asking is cheap only where it is needed.
+                               # At 0.5 asking paid more on 2/3 of tasks and run d stopped answering alone by
+                               # step 10; at 1.0 answering alone pays more on 46% of them.
   extra_call_cost: 0.05        # per expert call after the first
   tool_success_reward: 0.0     # Halo pays 0.05 per successful tool call by default: that would pay the model to ask
   tool_error_penalty: 0.05     # a call with unusable arguments
@@ -61,7 +63,9 @@ max_prompt_length: 2048
 num_generations: 8
 num_generations_eval: 1
 loss_type: dapo
-beta: 0.01                     # a light KL to the base keeps the general skills the judges check
+beta: 0.04                     # KL to the base: keeps the general skills the judges check, and holds the
+                               # base's ~14% of solo answers in each group so routing stays learnable
+                               # (at 0.01 every rollout asked by step 10 and the routing signal was gone)
 epsilon: 0.2
 num_iterations: 1
 scale_rewards: batch
