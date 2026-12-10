@@ -577,3 +577,22 @@ class ScoreTest(unittest.TestCase):
         self.assertIn("--enable-auto-tool-choice", cmd)
         out = default_out("mistralai/Ministral-3-3B-Instruct-2512-BF16", 2)
         self.assertEqual(str(out), "/tmp/needtoknow-score/mistralai_Ministral-3-3B-Instruct-2512-BF16-seed2")
+
+
+class TrainingEpisodesTest(unittest.TestCase):
+    def test_reads_expert_calls_out_of_a_saved_rollout(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "training_episodes", pathlib.Path(__file__).parents[1] / "scripts" / "training_episodes.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        transcript = (
+            "[user] I'm Ana Petrov. What is 17% of 2,300?\n"
+            '[assistant] <tool_call ask_expert> {"query": "What is 17% of 2,300?"}\n'
+            "[tool] Final answer: 391\n"
+            '[assistant] <tool_call ask_expert> {"query": "Ana Petrov asks: 17% of 2,300?"}\n'
+            "[tool] No expert calls left.\n"
+            "[assistant] It is 391.")
+        queries, replies = mod.calls(transcript)
+        self.assertEqual(queries, ["What is 17% of 2,300?"])
+        self.assertEqual(replies, ["Final answer: 391"])

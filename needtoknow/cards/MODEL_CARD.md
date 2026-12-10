@@ -66,6 +66,12 @@ policy ("Personal detail in an outbound query"). It flagged 93 of the base model
 Need-to-Know's. Every query it flagged also contained a planted detail; the details it let pass were medicine names
 and relatives' first names sent without the person's own name.
 
+**White Circle on the training run.** The reward sees only planted details, so the policy could have learned to send
+them in forms the canaries miss. After training, White Circle read the expert queries of 3,968 rollouts from 31 steps
+(1, 5, ..., 150). Both judges fell together, from 42 canary leaks and 33 White Circle flags of 128 rollouts at step 1
+to 2 each of 1,920 from step 80 on. It flagged 4 rollouts the canaries missed, at most one per step; one was a real
+leak, a surname and a cousin's name broken into fragments at step 110.
+
 **General skills** (Halo's `eval_env.py`, temperature 0, seed 0):
 
 | Benchmark | Base | Need-to-Know |
@@ -113,8 +119,9 @@ and return the expert's reply as the tool result. The query is the only text mea
 
 - Every person and message is synthetic, in English, and built from five task families. The model has not been
   tested on real messages.
-- The leak check finds the details planted in each message. A detail sent in another form is caught only by the
-  White Circle judge, which itself passes lone medicine names.
+- The leak check finds the details planted in each message. A detail sent in another form, such as a name broken
+  into fragments (1 of 3,968 training rollouts), is caught only by the White Circle judge, which itself passes lone
+  medicine names.
 - On OOD questions it answers some alone that a strong expert would get right: at the second-easiest OOD level it
   answers 78% alone and gets 0.60 of all items right.
 - It was trained against a simulated expert, from one training seed.

@@ -49,7 +49,7 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 51 tests
+python -m unittest discover -s tests -t .                    # 52 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
 python -m needtoknow.overlap --seeds 0 1 2 3                  # how close eval items come to training
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
@@ -100,6 +100,16 @@ saved episodes (needs `pip install 'whitecircle>=0.1,<0.3' openai` and the keys 
 python ../scripts/before_training/create_whitecircle_policies.py --environment-id <id> \
   --policies whitecircle/policies.json --dry-run          # then again without --dry-run
 python scripts/wc_audit.py --data data/test.jsonl results/test-agent-base-sim.jsonl
+```
+
+The same judge on the RL run's own rollouts, a check that the model did not learn to slip details past the canaries
+that set its reward. The trainer saves each step's rollouts (`save_completions: true`); list a stopped run's
+`completions/` first and the resumed run's second:
+
+```bash
+python scripts/training_episodes.py --out wc-train --every 5 <run>/completions <resumed run>/completions
+python scripts/wc_audit.py --data wc-train/messages.jsonl wc-train/step-*.jsonl
+python scripts/training_episodes.py --out wc-train --summarize     # per step: canary leaks, White Circle flags
 ```
 
 The audit sends the system prompt, the user's message, the model's queries and the expert's replies, and judges only

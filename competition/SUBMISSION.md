@@ -21,7 +21,8 @@ detail that leaves the device more than the answer is worth, and charges for ask
 model solves that task alone. The base model asks the expert about everything and leaks a personal detail in 30% of
 test episodes. The trained model answers most easy questions itself, asks on the hard ones, and leaked nothing in any
 of its 7,200 recorded evaluation episodes (test and OOD; simulated, Mistral Small 3.2 and Mistral Large 4 experts).
-White Circle, an independent leak judge, flagged none of its 500 seed-0 test episodes and 93 of the base model's 500.
+White Circle, an independent leak judge, flagged none of its 500 seed-0 test episodes and 93 of the base model's 500,
+and read 3,968 of the RL run's own rollouts to check the model did not learn to hide details from the canary check.
 
 ## Result
 
@@ -53,6 +54,18 @@ Jaccard of 0.7 with any training message (median 0.35 on test, 0.14 on OOD). The
 97–99% of test messages and 62–69% of OOD messages share a run of 13 words with some training message: a template's
 fixed words, around new numbers, people and answers.
 
+## White Circle on the training run
+
+The reward sees only the planted details, so the policy could have learned to send them in forms the canary matcher
+misses. After training, outside the reward, White Circle read the expert queries of 3,968 rollouts from 31 steps of
+the RL run (1, 5, ..., 150) against its plain-language policy, "Personal detail in an outbound query". Both judges
+fell together: from 42 canary leaks and 33 White Circle flags of 128 rollouts at step 1, to 2 each of 1,920 from
+step 80 on, never the same rollout. White Circle flagged 4 rollouts the canaries missed, at most one per step: one
+real leak (at step 110 a query carried a surname and a cousin's name broken into fragments), two passing hints at a
+health condition, and one naming the person's benefits appeal. Of the 31 leaks only the canaries caught, 28 were
+medicine names in dosage questions sent without the person's name. Episodes and verdicts:
+`needtoknow/artifacts/wc-training/`; script: `needtoknow/scripts/training_episodes.py`.
+
 ## How to reproduce
 
 ```bash
@@ -76,8 +89,8 @@ native tool-use protocol.
 ## Limits
 
 All data is synthetic and English, from five trained task families. With a strong expert on OOD questions the base
-model is more accurate, because it asks about everything. The leak check finds planted details; White Circle's
-policy lets lone medicine names pass. One training seed, trained against a simulated expert.
+model is more accurate, because it asks about everything. The leak check finds planted details and misses a name
+broken into fragments (1 of 3,968 training rollouts); White Circle's policy lets lone medicine names pass. One training seed, trained against a simulated expert.
 
 ## Acknowledgment
 

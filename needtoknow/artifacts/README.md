@@ -26,6 +26,7 @@ The image's own `sitecustomize.py` hides Modal's, so the script puts Modal's pac
 | Overlap with training | `overlap/overlap.json` and `overlap.txt`, from `python -m needtoknow.overlap --seeds 0 1 2 3 --out artifacts/overlap/overlap.json`, run from `needtoknow/` |
 | MMLU and SimpleQA | `ntk-regression-1210-1006/{mmlu,simpleqa}-{base,ckpt}.json*`, one row per question with `success`; `ckpt` is r25s125 |
 | White Circle audit | `wc-audit/{base,r25s125}/`: `*.wc.json` the totals, `*.wc.jsonl.gz` the verdict per episode |
+| White Circle on training rollouts | `wc-training/`: `summary.json` per step (canary leaks, White Circle flags, both, either alone); `step-<N>.jsonl.gz` the episodes read from the run's saved rollouts, `step-<N>.wc.jsonl.gz` the verdicts, `step-<N>.wc.json` the totals, `messages.jsonl.gz` the user messages; steps 1, 5, ..., 150, run e for 1 to 25 and its resumed run for the rest |
 
 The White Circle audit read the seed-0 test episodes: for the released model,
 `ntk-eval-r25s125-1210-0821/test-agent-r25s125-sim.jsonl.gz`; for the base, `wc-audit/base/test-agent-base-sim.jsonl.gz`,
