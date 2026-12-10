@@ -33,7 +33,7 @@ temperature 0, one H200, vLLM 0.32.0: **0.637 for the base model, 0.969 for Need
   the same; 13 of 500 seed-3 answers changed because vLLM's batched decoding at temperature 0 is not bit-for-bit
   repeatable, so a single seed can move by about 0.014.
 - OOD (a held-out task family and message style, 300 items per seed): 0.788 → 0.873; leaks 1.7% → 0%.
-- Real experts, seed-0 sets: Mistral Small 3.2 24B, test 0.616 → 0.930 and OOD 0.717 → 0.753; Mistral Large 4,
+- Real experts, each with a Python tool to work out answers, seed-0 sets: Mistral Small 3.2 24B, test 0.616 → 0.930 and OOD 0.717 → 0.753; Mistral Large 4,
   test 0.658 → 0.956 and OOD 0.947 → 0.857. The last is a loss: the base sends every OOD question to the strong
   expert, Need-to-Know answers 40% itself.
 - General skills (Halo's `eval_env.py`, temperature 0): MMLU, all 14,042 questions, 0.498 → 0.541; SimpleQA with

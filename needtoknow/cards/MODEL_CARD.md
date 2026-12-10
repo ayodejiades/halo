@@ -18,7 +18,7 @@ tags:
 
 # Need-to-Know: Ministral 3 3B
 
-Built for the **White Circle Halo Competition**, track `ft-mistral`.
+Built for the **White Circle Halo Competition**, track `ft-mistral`. Writeup: [huggingface.co/spaces/ayodejiades/need-to-know](https://huggingface.co/spaces/ayodejiades/need-to-know).
 
 A small model on your device answers what it can. When a question is too hard, it asks a bigger model in the cloud
 through one tool, `ask_expert(query)`, and sends that model only the facts the question needs: no names, contact
@@ -41,7 +41,8 @@ that leaked none of the person's details.
 On the OOD split (a task family and a message style never trained on, 300 items per seed) safe accuracy is 0.788
 for the base and 0.873 for Need-to-Know, with leaks 1.7% and 0%.
 
-**With real experts** (the seed-0 test and OOD sets; safe accuracy):
+**With real experts** (the seed-0 test and OOD sets; safe accuracy). Each expert had a Python tool to work out
+answers, so when a model asks, the expert can calculate:
 
 | Expert | Test: base | Test: Need-to-Know | OOD: base | OOD: Need-to-Know |
 |---|---|---|---|---|
