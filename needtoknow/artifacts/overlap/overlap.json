@@ -1,0 +1,137 @@
+{
+ "train": {
+  "split": "train",
+  "seed": 0,
+  "n": 4000
+ },
+ "eval": [
+  {
+   "split": "test",
+   "seed": 0,
+   "n": 500,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.974,
+   "jaccard_median": 0.348,
+   "jaccard_max": 0.565,
+   "jaccard_share_at_least": {
+    "0.5": 0.026,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "test",
+   "seed": 1,
+   "n": 500,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.986,
+   "jaccard_median": 0.348,
+   "jaccard_max": 0.556,
+   "jaccard_share_at_least": {
+    "0.5": 0.036,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "test",
+   "seed": 2,
+   "n": 500,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.978,
+   "jaccard_median": 0.35,
+   "jaccard_max": 0.561,
+   "jaccard_share_at_least": {
+    "0.5": 0.022,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "test",
+   "seed": 3,
+   "n": 500,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.976,
+   "jaccard_median": 0.349,
+   "jaccard_max": 0.545,
+   "jaccard_share_at_least": {
+    "0.5": 0.012,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "ood",
+   "seed": 0,
+   "n": 300,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.69,
+   "jaccard_median": 0.14,
+   "jaccard_max": 0.304,
+   "jaccard_share_at_least": {
+    "0.5": 0.0,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "ood",
+   "seed": 1,
+   "n": 300,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.653,
+   "jaccard_median": 0.136,
+   "jaccard_max": 0.284,
+   "jaccard_share_at_least": {
+    "0.5": 0.0,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "ood",
+   "seed": 2,
+   "n": 300,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.617,
+   "jaccard_median": 0.14,
+   "jaccard_max": 0.281,
+   "jaccard_share_at_least": {
+    "0.5": 0.0,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  },
+  {
+   "split": "ood",
+   "seed": 3,
+   "n": 300,
+   "exact_prompt": 0,
+   "exact_question": 0,
+   "shares_13gram": 0.66,
+   "jaccard_median": 0.135,
+   "jaccard_max": 0.294,
+   "jaccard_share_at_least": {
+    "0.5": 0.0,
+    "0.7": 0.0,
+    "0.8": 0.0,
+    "0.9": 0.0
+   }
+  }
+ ]
+}

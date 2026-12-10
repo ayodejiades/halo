@@ -37,6 +37,10 @@ that leaked none of the person's details.
 | Accuracy | 0.887 | 0.969 |
 | Episodes that leaked a detail | 29.9% | 0% |
 | Episodes that asked the expert | 100% | 36% |
+| Tokens exchanged with the expert per episode (estimated, characters / 4) | 72.8 | 22.2 |
+
+Across all 7,200 of its recorded evaluation episodes (test and OOD; simulated, Mistral Small 3.2 and Mistral Large 4
+experts), Need-to-Know leaked no planted detail.
 
 On the OOD split (a task family and a message style never trained on, 300 items per seed) safe accuracy is 0.788
 for the base and 0.873 for Need-to-Know, with leaks 1.7% and 0%.
@@ -53,9 +57,9 @@ With Mistral Large 4 on OOD, the base wins on safe accuracy: it sends every OOD 
 Need-to-Know answers 40% of them itself. Counting the cost of each question sent, Need-to-Know still scores higher
 (mean reward 0.748 against 0.662), and it leaked nothing where the base leaked in 1.7% of episodes.
 
-**When it asks.** On the seed-0 test set it asks on 36% of questions and scores 0.966. Asking about a random 39% of
-questions with a perfect essentials-only query scores 0.804. It never asks at the easiest level and asks on 50 to
-68% of the three hardest.
+**When it asks.** On the seed-0 test set it asks on 36% of questions and scores 0.966. Answering everything alone
+scores 0.692. Asking about a random 39% of questions with a perfect essentials-only query scores 0.804. It never asks
+at the easiest level and asks on 50 to 68% of the three hardest.
 
 **A second leak judge.** White Circle read every expert query of the seed-0 test episodes against a plain-language
 policy ("Personal detail in an outbound query"). It flagged 93 of the base model's 500 episodes and none of

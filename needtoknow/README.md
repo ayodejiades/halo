@@ -49,8 +49,9 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 50 tests
+python -m unittest discover -s tests -t .                    # 51 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
+python -m needtoknow.overlap --seeds 0 1 2 3                  # how close eval items come to training
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
 ```
 

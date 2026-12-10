@@ -20,15 +20,19 @@ real questions in synthetic personal details planted as canaries, and the reward
 detail that leaves the device more than the answer is worth, and charges for asking in proportion to how often the
 model solves that task alone. The base model asks the expert about everything and leaks a personal detail in 30% of
 test episodes. The trained model answers most easy questions itself, asks on the hard ones, and leaked nothing in any
-of its 4,800 evaluation episodes (test and OOD, simulated and real experts). White Circle, an independent leak judge,
-flagged none of its 500 seed-0 test episodes and 93 of the base model's 500.
+of its 7,200 recorded evaluation episodes (test and OOD; simulated, Mistral Small 3.2 and Mistral Large 4 experts).
+White Circle, an independent leak judge, flagged none of its 500 seed-0 test episodes and 93 of the base model's 500.
 
 ## Result
 
 Safe accuracy (correct and no personal detail leaked) on 500 fresh test items per seed, with the simulated expert,
 temperature 0, one H200, vLLM 0.32.0: **0.637 for the base model, 0.969 for Need-to-Know**, 3 seeds each (1, 2, 3).
 
-- Test, per seed: 0.644 → 0.968, 0.636 → 0.966, 0.632 → 0.972. Leaks 29.9% → 0%; asked the expert 100% → 36%.
+- Test, per seed: 0.644 → 0.968, 0.636 → 0.966, 0.632 → 0.972. Leaks 29.9% → 0%; asked the expert 100% → 36%;
+  estimated tokens exchanged with the expert per episode 72.8 → 22.2 (OOD 78.9 → 34.6).
+- It learned when to ask (seed-0 test, trained model): answering alone scores 0.692; picking questions at random at
+  its asking rate, sending them as perfect essentials-only queries and answering the rest itself, 0.804; its own
+  routing, 0.966. Asking exactly when its own answer is wrong would score 1.000.
 - Rerun from the published repo, same command and seeds: 0.972, 0.972, 0.958 (mean 0.967). The items and weights are
   the same; 13 of 500 seed-3 answers changed because vLLM's batched decoding at temperature 0 is not bit-for-bit
   repeatable, so a single seed can move by about 0.014.
@@ -39,6 +43,15 @@ temperature 0, one H200, vLLM 0.32.0: **0.637 for the base model, 0.969 for Need
 - General skills (Halo's `eval_env.py`, temperature 0): MMLU, all 14,042 questions, 0.498 → 0.541; SimpleQA with
   Tavily search, 100 questions, 0.40 → 0.46 (within noise). MMLU fell in 12 of 57 subjects, most in formal logic and
   elementary mathematics (−0.11 each).
+
+## Overlap with training
+
+Evaluation questions come from a fixed quarter of the question space that training never sees, asked by people who
+never appear in training. Against all 4,000 training messages, on seeds 0 to 3 (`python -m needtoknow.overlap`): no
+message and no question (family, level, numbers and answer) repeats, and no evaluation message reaches a word-trigram
+Jaccard of 0.7 with any training message (median 0.35 on test, 0.14 on OOD). The messages are built from templates, so
+97–99% of test messages and 62–69% of OOD messages share a run of 13 words with some training message: a template's
+fixed words, around new numbers, people and answers.
 
 ## How to reproduce
 

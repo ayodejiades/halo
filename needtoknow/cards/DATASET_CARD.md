@@ -47,13 +47,26 @@ Levels run from 1 (split a loan into equal installments) to 5 (total interest on
 
 **No overlap.** The question space is split in a fixed way: one question in four, by its numbers and answer, is
 reserved for evaluation and never appears in training under any person or wording. Test and OOD people never appear
-in training. Checked on this release:
+in training: no name is shared between `train` and `test` or `ood`.
 
-- no test or OOD message appears in `train`, and no test or OOD question does either once the person is stripped
-  out (0 of 500 and 0 of 300 essentials-only queries);
-- the nearest `train` message to each test message shares a median of 24% of its word 5-grams (Jaccard; at most
-  49%); for OOD the median is 11% (at most 22%);
-- no person's name is shared between `train` and `test` or `ood`.
+The messages are built from templates, so an evaluation message keeps a template's fixed words while its numbers,
+person and answer are new. Measured on this release (seed 0) and on the items the eval command makes for seeds 1 to
+3, against all 4,000 `train` messages (`python -m needtoknow.overlap`; output in the fork's
+`needtoknow/artifacts/overlap/`):
+
+| | `test`, seeds 0–3 | `ood`, seeds 0–3 |
+|---|---|---|
+| Message also in `train` | 0 | 0 |
+| Question also in `train` (same family, level, numbers and answer) | 0 | 0 |
+| Best word-trigram Jaccard with any `train` message: median | 0.35 | 0.14 |
+| Same, highest | 0.57 | 0.30 |
+| Same, share at or above 0.5 / 0.7 | 1–4% / 0% | 0% / 0% |
+| Shares a run of 13 words with some `train` message | 97–99% | 62–69% |
+
+The 13-word runs are those fixed words: a sentence of the wrapper such as "so I'm trying to stay on top of things",
+or a question's wording around its number, such as "everyone shakes hands with everyone else once. How many
+handshakes?". A near-duplicate check by similarity finds no match; a check for shared 13-word runs flags most items
+for that reason alone.
 
 The two hardest counting levels have few distinct questions, so their test items repeat the same 4 or 5 questions in
 different people's words.

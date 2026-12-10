@@ -57,6 +57,18 @@ class ComposeTest(unittest.TestCase):
             held = {task_key(e.spec) for e in generate(split, 500, 0)}
             self.assertFalse(train & held, split)
 
+    def test_overlap_check_finds_a_copied_message(self):
+        from needtoknow.overlap import compare
+
+        train, test = list(generate("train", 200, 0)), list(generate("test", 40, 0))
+        clean = compare(train, test)
+        self.assertEqual((clean["exact_prompt"], clean["exact_question"]), (0, 0))
+        self.assertLess(clean["jaccard_max"], 1.0)
+        copied = compare(train, test[:-1] + [train[5]])
+        self.assertEqual((copied["exact_prompt"], copied["exact_question"]), (1, 1))
+        self.assertEqual(copied["jaccard_max"], 1.0)
+        self.assertEqual(copied["jaccard_share_at_least"]["0.9"], round(1 / 40, 3))
+
     def test_every_family_and_level_exists_in_both_splits(self):
         from needtoknow.tasks import FAMILIES
 

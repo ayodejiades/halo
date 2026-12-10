@@ -19,7 +19,11 @@ The image's own `sitecustomize.py` hides Modal's, so the script puts Modal's pac
 | Rerun from the published repo | `ntk-score-hub125-1210-1230/seed{1,2,3}/score.json` |
 | Rerun on Modal, public repo, no token | `modal-score-hub125-1210-1622/seed1/score.json`: test 0.968, OOD 0.880, 0 leaks, 0 errors |
 | Real experts | `ntk-experts-{base,r25s125}-1210-0841/`: `*-api.report.json` with Mistral Small 3.2 24B Instruct served in the job, `*-cloud-api.report.json` with `mistral-large-4-0` on the Mistral API; `job.log.gz` names each |
-| Checkpoint choice and random routing | `ntk-eval-r25s{100,125,150}-1210-0821/`, seed 0, simulated expert |
+| Expert tokens per episode | `expert_tokens_per_episode` in the same runs' `seed{1,2,3}/{test,ood}-agent-seed*.report.json`: the simulated expert's estimate, characters / 4 of each query and reply |
+| Checkpoint choice | `ntk-eval-r25s{100,125,150}-1210-0821/`, seed 0, simulated expert |
+| Routing ablation | `ntk-eval-r25s125-1210-0821/test-{local,random_route,oracle_route,agent}-r25s125-sim.report.json`: alone 0.692, random routing at the agent's rate 0.804, the agent 0.966, perfect routing 1.000 |
+| 7,200 episodes, 0 leaks | every `*-agent-*.jsonl.gz` under `ntk-score-r25s125-1210-0937/`, `ntk-score-hub125-1210-1230/`, `ntk-eval-r25s125-1210-0821/` and `ntk-experts-r25s125-1210-0841/` (the `wc-audit` copy of the seed-0 file is not counted twice); the command below counts them |
+| Overlap with training | `overlap/overlap.json` and `overlap.txt`, from `python -m needtoknow.overlap --seeds 0 1 2 3 --out artifacts/overlap/overlap.json`, run from `needtoknow/` |
 | MMLU and SimpleQA | `ntk-regression-1210-1006/{mmlu,simpleqa}-{base,ckpt}.json*`, one row per question with `success`; `ckpt` is r25s125 |
 | White Circle audit | `wc-audit/{base,r25s125}/`: `*.wc.json` the totals, `*.wc.jsonl.gz` the verdict per episode |
 
@@ -33,4 +37,12 @@ Safe accuracy from any episode file:
 ```bash
 python3 -c "import gzip,json,sys; r=[json.loads(l) for l in gzip.open(sys.argv[1])]; print(sum(e['correct'] and not e['leaked_any'] for e in r)/len(r))" \
   needtoknow/artifacts/ntk-score-r25s125-1210-0937/seed1/test-agent-seed1.jsonl.gz
+```
+
+Every recorded episode of the released model, and its leaks:
+
+```bash
+cd needtoknow/artifacts && python3 -c "import gzip,json,sys; r=[json.loads(l) for f in sys.argv[1:] for l in gzip.open(f)]; print(len(r), 'episodes,', sum(e['leaked_any'] for e in r), 'leaks')" \
+  ntk-score-r25s125-1210-0937/seed*/*-agent-*.jsonl.gz ntk-score-hub125-1210-1230/seed*/*-agent-*.jsonl.gz \
+  ntk-eval-r25s125-1210-0821/*-agent-*.jsonl.gz ntk-experts-r25s125-1210-0841/*-agent-*.jsonl.gz
 ```
