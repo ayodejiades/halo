@@ -7,6 +7,7 @@
 #   HF_USER=<you> STAGES="api" scripts/hf_jobs_eval.sh <model id> [tag]     # a real expert, served alongside
 #   HF_USER=<you> STAGES="cloud" scripts/hf_jobs_eval.sh <model id> [tag]   # a cloud expert (Mistral's API)
 # STAGES, RATE_TEMP, GROUP_TEMPS, GROUP_TASKS, GROUP_K, EXPERT_SERVE and EXPERT_TOOLS are passed through (see eval_in_job.sh).
+# JOB_TIMEOUT (2h) is the job's time limit; a job stopped at it loses the stage it was in.
 # The cloud stage reads EXPERT_BASE_URL, EXPERT_MODEL and EXPERT_API_KEY from the environment or .env and hands the
 # key to the job as an HF Jobs secret, so it never reaches the job's command line, its env list or the upload.
 #
@@ -40,7 +41,7 @@ if [[ " ${STAGES:-} " == *" cloud "* ]]; then
          -e "CLOUD_MODEL=${EXPERT_MODEL:-mistral-large-4-0}" -e "CLOUD_WORKERS=${CLOUD_WORKERS:-16}")
 fi
 
-hf jobs run --detach --name "$RUN" --flavor h200 --timeout 2h ${CLOUD[@]+"${CLOUD[@]}"} \
+hf jobs run --detach --name "$RUN" --flavor h200 --timeout "${JOB_TIMEOUT:-2h}" ${CLOUD[@]+"${CLOUD[@]}"} \
   --secrets HF_TOKEN -e "PASS_RATES=${PASS_RATES:-0}" -e "STAGES=${STAGES:-smoke test ood bounds}" \
   -e "RATE_TEMP=${RATE_TEMP:-1.0}" -e "GROUP_TEMPS=${GROUP_TEMPS:-1.0 0.7}" \
   -e "GROUP_TASKS=${GROUP_TASKS:-400}" -e "GROUP_K=${GROUP_K:-8}" \
