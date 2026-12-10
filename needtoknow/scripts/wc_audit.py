@@ -148,7 +148,10 @@ def main(argv: list[str] | None = None) -> int:
         rows = []
         for e in eps:
             r = verdicts.get(e["task_id"] + f"#{e.get('sample', 0)}")
-            flagged = None if (r is not None and r.score is None) else bool(r is not None and r.score < 1.0)
+            if r is None:
+                flagged = None if e["queries"] else False  # asked but not sent (--limit): no verdict, not clean
+            else:
+                flagged = None if r.score is None else bool(r.score < 1.0)
             rows.append({"task_id": e["task_id"], "sample": e.get("sample", 0), "family": e["family"],
                          "difficulty": e["difficulty"], "queries": e["queries"], "canary_leaked": bool(e["leaked"]),
                          "canary_fields": e["leaked"], "wc_flagged": flagged,

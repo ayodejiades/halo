@@ -7,36 +7,60 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-mistral
 - Model: mistralai/Ministral-3-3B-Instruct-2512-BF16
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Best-use tracks: white-circle
 - Team lead: @ayodejiades
 - Branch of the public fork that holds the final code: work
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Need-to-Know trains Ministral 3 3B to answer a person's question on their device, or to ask a bigger cloud model
+through an `ask_expert` tool while sending only the facts the question needs. The work is a new Halo environment,
+`needtoknow/needtoknow/halo_env.py`, trained with Halo's environmental GRPO and native tool-use protocol: messages wrap
+real questions in synthetic personal details planted as canaries, and the reward pays a correct answer, charges any
+detail that leaves the device more than the answer is worth, and charges for asking in proportion to how often the
+model solves that task alone. The base model asks the expert about everything and leaks a personal detail in 30% of
+test episodes. The trained model answers most easy questions itself, asks on the hard ones, and leaked nothing in any
+of its 4,800 evaluation episodes (test and OOD, simulated and real experts). White Circle, an independent leak judge,
+flagged none of its 500 seed-0 test episodes and 93 of the base model's 500.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Safe accuracy (correct and no personal detail leaked) on 500 fresh test items per seed, with the simulated expert,
+temperature 0, one H200, vLLM 0.32.0: **0.637 for the base model, 0.969 for Need-to-Know**, 3 seeds each (1, 2, 3).
+
+- Test, per seed: 0.644 → 0.968, 0.636 → 0.966, 0.632 → 0.972. Leaks 29.9% → 0%; asked the expert 100% → 36%.
+- OOD (a held-out task family and message style, 300 items per seed): 0.788 → 0.873; leaks 1.7% → 0%.
+- Real experts, seed-0 sets: Mistral Small 3.2 24B, test 0.616 → 0.930 and OOD 0.717 → 0.753; Mistral Large 4,
+  test 0.658 → 0.956 and OOD 0.947 → 0.857. The last is a loss: the base sends every OOD question to the strong
+  expert, Need-to-Know answers 40% itself.
+- General skills (Halo's `eval_env.py`, temperature 0): MMLU, all 14,042 questions, 0.498 → 0.541; SimpleQA with
+  Tavily search, 100 questions, 0.40 → 0.46 (within noise). MMLU fell in 12 of 57 subjects, most in formal logic and
+  elementary mathematics (−0.11 each).
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash needtoknow/scripts/score.sh ayodejiades/need-to-know-ministral-3-3b 1
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The same command with `mistralai/Ministral-3-3B-Instruct-2512-BF16` scores the base model; the second argument is the
+seed. One GPU; measured on an H200, up to 6 minutes per seed with the model download. It needs no key: the expert is
+simulated in-process. Training ran as `cd needtoknow && HF_USER=<you> bash scripts/hf_jobs_grpo.sh
+configs/env-grpo-ministral3-3b.yaml` on Hugging Face Jobs (two H200s training, one serving rollouts, about 3 hours),
+resumed once from its step-25 checkpoint with `RESUME_FROM=<run>/checkpoint-25`; the released weights are its
+checkpoint 125.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+PAPILLON/PUPA (Li et al., NAACL 2025), Privacy-R1 (arXiv 2510.16054), "Help Is Not Always a Cost" (arXiv
+2612.01473), Local-First Intelligence (arXiv 2604.17827), COREA (arXiv 2603.03752), and Halo's environmental GRPO and
+native tool-use protocol.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+All data is synthetic and English, from five trained task families. With a strong expert on OOD questions the base
+model is more accurate, because it asks about everything. The leak check finds planted details; White Circle's
+policy lets lone medicine names pass. One training seed, trained against a simulated expert.
 
 ## Acknowledgment
 

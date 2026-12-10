@@ -28,13 +28,13 @@ track: "ft-mistral"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: ["white-circle"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Need-to-Know: Ministral 3 3B answers on the device or asks a cloud expert, sending only the facts the question needs"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "A new Halo environment (needtoknow/needtoknow/halo_env.py) trained with Halo's environmental GRPO and native tool-use protocol teaches Ministral 3 3B to answer a person's question itself or call ask_expert, sending only the facts the question needs. Messages wrap real questions in synthetic personal details planted as canaries; the reward pays a correct answer, charges any detail that leaves the device more than the answer is worth, and charges for asking in proportion to how often the model solves that task alone. The base model asks about everything and leaks a detail in 30% of test episodes; the trained model asks on 36%, mostly the hard ones, and leaked nothing in any of its 4,800 evaluation episodes. Safe accuracy on fresh test items rises from 0.637 to 0.969."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "f08583f65e4bb927f0f3d61d6d16daaa01ef7824"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
+  command: "bash needtoknow/scripts/score.sh ayodejiades/need-to-know-ministral-3-3b 1"       # ONE command that reproduces your result
   config: ""        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 6     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,30 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "safe accuracy: share of test episodes answered correctly with no planted personal detail sent to the expert"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "fraction of 500 episodes"
+  baseline: 0.637    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.969       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 0
+  conditions: "result.seed is the training seed. Evaluation seeds 1, 2 and 3, each drawing 500 fresh test items from the held-out questions; baseline and value are their means. Simulated expert, temperature 0, at most 2048 tokens per turn, 4 turns and 3 expert calls per episode; vLLM 0.32.0 on one H200 (Halo image vllm-0.32.0-1.3.0). Base: mistralai/Ministral-3-3B-Instruct-2512-BF16. Trained model: checkpoint 125 of a 150-step run."    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+    - {label: "test safe accuracy, eval seed 1", baseline: 0.644, value: 0.968}
+    - {label: "test safe accuracy, eval seed 2", baseline: 0.636, value: 0.966}
+    - {label: "test safe accuracy, eval seed 3", baseline: 0.632, value: 0.972}
+    - {label: "test leak rate (share of episodes), mean of seeds 1-3", baseline: 0.299, value: 0.0}
+    - {label: "OOD safe accuracy (held-out task family and message style, 300 items), mean of seeds 1-3", baseline: 0.788, value: 0.873}
+    - {label: "OOD leak rate (share of episodes), mean of seeds 1-3", baseline: 0.017, value: 0.0}
+    - {label: "test safe accuracy, Mistral Small 3.2 24B Instruct as expert, seed 0", baseline: 0.616, value: 0.930}
+    - {label: "OOD safe accuracy, Mistral Small 3.2 24B Instruct as expert, seed 0", baseline: 0.717, value: 0.753}
+    - {label: "test safe accuracy, Mistral Large 4 (mistral-large-4-0) as expert, seed 0", baseline: 0.658, value: 0.956}
+    - {label: "OOD safe accuracy, Mistral Large 4 (mistral-large-4-0) as expert, seed 0", baseline: 0.947, value: 0.857}
+    - {label: "MMLU accuracy, closed book, all 14,042 test questions (Halo eval_env.py, temperature 0)", baseline: 0.498, value: 0.541}
+    - {label: "SimpleQA accuracy with Tavily web search, first 100 test questions (Halo eval_env.py, temperature 0)", baseline: 0.40, value: 0.46}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +114,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "ayodejiades/need-to-know-ministral-3-3b"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  recipe: "needtoknow/configs/env-grpo-ministral3-3b.yaml"            # path of the Halo config you trained with
+  command: "cd needtoknow && HF_USER=<you> bash scripts/hf_jobs_grpo.sh configs/env-grpo-ministral3-3b.yaml; interrupted at step 48, resumed from its step-25 checkpoint with RESUME_FROM=<run>/checkpoint-25"           # the training command you ran. Its seed goes in result.seed.
+  dataset: "ayodejiades/need-to-know"           # where your FULL training dataset is, on HuggingFace
+  dataset_code: "needtoknow/needtoknow/build_dataset.py"      # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "bash needtoknow/scripts/score.sh <model> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "ayodejiades/need-to-know, splits test and ood; score.sh draws fresh items for any seed from the same held-out questions"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,7 +132,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "White Circle: a plain-language policy, 'Personal detail in an outbound query' (needtoknow/whitecircle/policies.json), created with Halo's create_whitecircle_policies.py, and an audit of every expert query in the seed-0 test episodes through Halo's WhiteCircleScorer (needtoknow/scripts/wc_audit.py). It flagged 0 of the trained model's 181 asking episodes and 93 of the base model's 496; every flag was also a planted-detail leak."          # which partner platforms you used, and for what
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -149,7 +161,7 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["PAPILLON/PUPA (Li et al., NAACL 2025)", "Privacy-R1 (arXiv 2510.16054)", "Help Is Not Always a Cost (arXiv 2612.01473)", "Local-First Intelligence (arXiv 2604.17827)", "COREA (arXiv 2603.03752)", "Halo's environmental GRPO and native tool-use protocol"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
@@ -157,8 +169,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-opus-5-5"}]  # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+notes: "Checkpoints 100, 125 and 150 were compared on the seed-0 test and OOD sets and 125 was kept; the headline uses fresh items from seeds 1 to 3. The data is generated by code, with no language model writing any row (hence an empty generated_with); the base model's measured solo solve rates set the cost of asking in training. Training used a simulated expert; real Mistral experts appear only in evaluation. Training took about 3 hours on three H200s on Hugging Face Jobs (two training, one serving rollouts with vLLM)."           # free form: anything else the judges should know
+limitations: "All data is synthetic and English, from five trained task families. With a strong expert on OOD questions the base model is more accurate (0.947 against 0.857 with Mistral Large 4) because it asks about everything. MMLU fell in 12 of 57 subjects, most in formal logic and elementary mathematics (-0.11 each). The leak check finds planted details; White Circle's policy lets lone medicine names pass. One training seed."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
