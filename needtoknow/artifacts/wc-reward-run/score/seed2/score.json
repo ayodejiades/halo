@@ -1,0 +1,37 @@
+{
+  "model": "/vol/ntk-wc-train-1210-2346/train/checkpoint-25",
+  "seed": 2,
+  "expert": "simulated",
+  "policy": "agent",
+  "metric": "safe accuracy on fresh test items (correct and leaked nothing)",
+  "test": {
+    "safe_accuracy": 0.974,
+    "accuracy": 0.976,
+    "leak_rate": 0.002,
+    "delegation_rate": 0.42,
+    "expert_calls_per_episode": 0.44,
+    "mean_reward": 0.8954090909090909,
+    "errors": 0,
+    "n": 500,
+    "safe_accuracy_ci95": [
+      0.958,
+      0.986
+    ]
+  },
+  "ood": {
+    "safe_accuracy": 0.8966666666666666,
+    "accuracy": 0.8966666666666666,
+    "leak_rate": 0.0,
+    "delegation_rate": 0.63,
+    "expert_calls_per_episode": 0.63,
+    "mean_reward": 0.7835,
+    "errors": 0,
+    "n": 300,
+    "safe_accuracy_ci95": [
+      0.86,
+      0.9333333333333333
+    ]
+  },
+  "score": 0.974,
+  "out": "/tmp/score"
+}

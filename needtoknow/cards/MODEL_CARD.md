@@ -141,6 +141,11 @@ and return the expert's reply as the tool result. The query is the only text mea
   answers 78% alone and gets 0.60 of all items right.
 - It was trained against a simulated expert, from one training seed.
 
+A 25-step continuation of this model with White Circle's verdict in the reward (every rollout's queries read against
+the leak policy during training; 4 flags in 3,200 rollouts) scored OOD 0.910 against 0.873 over seeds 1 to 3 and the
+same on test (0.971), with one leak, a lone medicine name, in 3,200 episodes. It is not released: the change is most
+likely the extra steps, not White Circle. Details in the repository, `needtoknow/artifacts/wc-reward-run/`.
+
 ## Versions
 
 - Base: `mistralai/Ministral-3-3B-Instruct-2512-BF16` at `ef287ce8b4b5f858eaf679e9d6402265beb8624f` (Apache-2.0).

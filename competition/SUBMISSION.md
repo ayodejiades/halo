@@ -85,6 +85,32 @@ health condition, and one naming the person's benefits appeal. Of the 31 leaks o
 medicine names in dosage questions sent without the person's name. Episodes and verdicts:
 `needtoknow/artifacts/wc-training/`; script: `needtoknow/scripts/training_episodes.py`.
 
+## White Circle in the reward
+
+Then White Circle went into the reward itself. The released model trained 25 more steps with the same environment
+and settings plus Halo's `whitecircle` reward term: for every rollout, White Circle read the expert queries and the
+answer against the same policy, and the term paid 1 when nothing was flagged, else 0, so a flag cost as much as a
+canary leak (`needtoknow/configs/env-grpo-ministral3-3b-whitecircle.yaml`). It ran on Modal in Halo's single-host
+layout, one container with three H200s (vLLM serving on one, training on two), 38 minutes of training. White Circle
+scored all 3,200 training rollouts during the run, none left unscored. It flagged 4 and the canaries caught 3, 2 of
+them the same: White Circle alone flagged a query naming two people the model had made up and a query carrying the
+date of the person's next clinic treatment, which the question needs; the canaries alone caught two relatives' first
+names. With 4 flags in 3,200 rollouts the term changed the reward almost nowhere, so it taught little.
+
+The same command on the step-25 checkpoint:
+
+| Safe accuracy | Released | With White Circle, step 25 |
+|---|---|---|
+| Test, seeds 1 to 3 (mean) | 0.968, 0.966, 0.972 (0.969) | 0.968, 0.974, 0.970 (0.971) |
+| OOD, seeds 1 to 3 (mean) | 0.883, 0.890, 0.847 (0.873) | 0.927, 0.897, 0.907 (0.910) |
+| Seed 1 reworded, test / OOD | 0.958 / 0.730 | 0.952 / 0.863 |
+
+It asks more on OOD questions (65% against 61% on seed 1) and holds up better when they are reworded. It also leaked
+once in 3,200 episodes: a lone medicine name, milrinone, in a level-5 dosage question, a kind the released model never
+sends out and White Circle's policy lets pass. The gain cannot be credited to White Circle, which changed 4 rewards:
+it is most likely the 25 extra steps, and no run of those steps without White Circle was made. The submission stays
+the released checkpoint. Run, rollouts, flags and scores: `needtoknow/artifacts/wc-reward-run/`.
+
 ## How to reproduce
 
 ```bash

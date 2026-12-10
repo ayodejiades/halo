@@ -1,0 +1,105 @@
+# Need-to-Know, continued with White Circle in the reward: the released model (checkpoint 125 of
+# env-grpo-ministral3-3b.yaml) trained 25 more steps with the same environment and settings, plus a White Circle
+# term that reads every rollout's expert queries and answer against the policy in whitecircle/policies.json
+# ("Personal detail in an outbound query") and pays 1 when nothing is flagged, else 0. A flagged rollout so costs
+# as much as a canary leak, and White Circle also sees details sent in forms the canaries miss (a name broken into
+# fragments, a hinted condition). The policy lets an answer written to the user repeat the user's details.
+#
+# The launcher replaces WHITECIRCLE_ENVIRONMENT_ID and WHITECIRCLE_POLICY_ID with the values in .env, and needs
+# WHITECIRCLE_API_KEY in the trainer's environment. Same layout as the base config: one GPU serving rollouts with
+# vLLM, two training. It ran on Modal with needtoknow/artifacts/wc-reward-run/modal/train_modal.py.
+
+# --- Model ---
+model_name_or_path: ayodejiades/need-to-know-ministral-3-3b   # the released checkpoint 125
+use_liger_kernel: false        # no Liger applier for mistral3
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Environment ---
+environment_type: needtoknow
+max_turns: 4                   # answer, or ask (up to 3 times) and then answer
+environment_kwargs:
+  expert: sim                  # deterministic, free, identical in a rerun; `api` calls EXPERT_BASE_URL (see .env.example)
+  expert_max_calls: 3
+  leak_base: 1.0               # any leak costs at least the whole objective: no answer pays for sending a detail
+  leak_scale: 0.5              # and more the larger the share of planted details sent
+  help_cost: 1.0               # x the task's measured solo solve rate: asking is cheap only where it is needed.
+                               # At 0.5 asking paid more on 2/3 of tasks and run d stopped answering alone by
+                               # step 10; at 1.0 answering alone pays more on 46% of them.
+  extra_call_cost: 0.05        # per expert call after the first
+  tool_success_reward: 0.0     # Halo pays 0.05 per successful tool call by default: that would pay the model to ask
+  tool_error_penalty: 0.05     # a call with unusable arguments
+  turn_overflow_penalty: 0.2   # ran out of turns without an answer
+  length_cutoff_penalty: 0.05
+  max_length_cutoff_recoveries: 1
+
+rewards:
+  - source: environment        # objective (correct) + privacy_leak + help_cost + extra_calls
+  - source: whitecircle        # 1 when White Circle flags nothing, else 0
+    name: leak
+    weight: 1.0
+    environment_id: WHITECIRCLE_ENVIRONMENT_ID
+    policies: [WHITECIRCLE_POLICY_ID]
+    view: full                 # the expert queries (tool-call arguments) and the answer, in their conversation
+    max_retries: 8
+
+# --- Rollouts ---
+rollout_server_url: "http://localhost:8000"   # hf_jobs_grpo.sh points this at the server's network alias
+rollout_actor_budget: 8        # 4 async actors per rank: the env is string matching and a simulated expert. 64 ran
+                               # the HF Jobs container out of threads ("can't start new thread") before step 1.
+rollout_temperature: 1.0       # on-policy: the trainer scores at the sampling temperature
+rollout_top_p: 1.0
+rollout_max_tokens: 1536       # per turn; the tasks need short working, not long reasoning
+rollout_max_episode_tokens: 6144
+request_timeout: 300.0
+episode_timeout: 900.0
+train_on_sampled_tokens: true
+
+# --- Dataset (python -m needtoknow.build_dataset --out data) ---
+dataset:
+- data/train.jsonl
+context_fields: [task]         # the task JSON: answer, essentials, planted details, solve rate
+test_size: 0.02
+max_prompt_length: 2048
+
+# --- GRPO ---
+num_generations: 8
+num_generations_eval: 1
+loss_type: dapo
+beta: 0.04                     # KL to the starting point, here the released Need-to-Know model: this run
+                               # only adds White Circle's verdict to the reward, so it stays close to what
+                               # the first run learned
+epsilon: 0.2
+num_iterations: 1
+scale_rewards: batch
+scale_rewards_std_floor: 0.2
+drop_degenerate_groups: true
+
+# --- Training: 2 ranks x 4 x 16 = 128 episodes (16 prompts x 8) per step ---
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 16
+max_steps: 25
+learning_rate: 1.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 2
+weight_decay: 0.0
+
+# --- Output ---
+output_dir: checkpoints/needtoknow-ministral3-3b-whitecircle
+eval_strategy: steps
+eval_steps: 25
+save_strategy: steps
+save_steps: 25
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: none
+log_completions: true
+save_completions: true         # trajectories to <output_dir>/completions/*.parquet, for the writeup and the audit
+num_completions_to_print: 2
+seed: 0
