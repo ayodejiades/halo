@@ -7,7 +7,7 @@ metrics overall and by level, family and message style, and the logs are gzipped
 left out. `r25s125` is checkpoint 125 of training run `ntk-grpo-3b-1205e-r25`, the released model.
 
 `modal-score-hub125-1210-1622` is the eval command run on Modal instead, after the model repo went public: a clean
-`git archive` of commit `94db713b`, Halo's `vllm-0.32.0-1.3.0` image, one H200, no token, `bash
+`git archive` of commit `019f2fff`, Halo's `vllm-0.32.0-1.3.0` image, one H200, no token, `bash
 needtoknow/scripts/score.sh ayodejiades/need-to-know-ministral-3-3b 1`. It kept the reports, `score.json` and the
 command's log, not the episodes, and wrote nothing inside the repository. `modal_run.py` is the script that ran it.
 The image's own `sitecustomize.py` hides Modal's, so the script puts Modal's packages at the end of the image's
