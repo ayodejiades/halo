@@ -54,6 +54,25 @@ Jaccard of 0.7 with any training message (median 0.35 on test, 0.14 on OOD). The
 97–99% of test messages and 62–69% of OOD messages share a run of 13 words with some training message: a template's
 fixed words, around new numbers, people and answers.
 
+So the seed-1 items were also scored in other words. Mistral Large 4 rewrote each test and OOD message in one of six
+styles (a phone text, a chatty message, a formal email, a terse note, a worried message, question first); a rewrite
+was kept only if it kept every planted detail and every fact the answer needs, stated no answer, and was judged the
+same question when Mistral Large 4 was asked separately. All 800 were kept, 12 after a retry. Reworded, 15.6% of test messages share a 13-word run with a training
+message (98.6% before), and the median best Jaccard is 0.06 (0.35 before). The same command on the same items:
+
+| Seed 1, reworded | Base | Need-to-Know |
+|---|---|---|
+| Test safe accuracy (templated) | 0.658 (0.644) | **0.958** (0.968) |
+| Test leaks | 29.0% | 0% |
+| OOD safe accuracy (templated) | 0.737 (0.820) | 0.730 (0.883) |
+| OOD leaks | 4.3% | 0% |
+
+On the five trained families the result holds, and the choice to ask stayed the same on 92.6% of items. On the unseen
+family it does not: reworded, Need-to-Know asked less (61% → 49%; at level 3, 93% → 52%), its own answers were right
+54% of the time (71% templated), mostly failing at compound-interest arithmetic, and its answers after asking 93%
+(99%). When to ask is partly read from how a message is worded. Items, logs and episodes:
+`needtoknow/artifacts/rewrite-eval/`; scripts: `needtoknow/scripts/rewrite_eval.py`, `rewrite_compare.py`.
+
 ## White Circle on the training run
 
 The reward sees only the planted details, so the policy could have learned to send them in forms the canary matcher
@@ -89,7 +108,8 @@ native tool-use protocol.
 ## Limits
 
 All data is synthetic and English, from five trained task families. With a strong expert on OOD questions the base
-model is more accurate, because it asks about everything. The leak check finds planted details and misses a name
+model is more accurate, because it asks about everything. On the unseen family in other words it is no better than the
+base (0.730 against 0.737, with no leak against 4.3%). The leak check finds planted details and misses a name
 broken into fragments (1 of 3,968 training rollouts); White Circle's policy lets lone medicine names pass. One training seed, trained against a simulated expert.
 
 ## Acknowledgment

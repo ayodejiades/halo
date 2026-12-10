@@ -72,8 +72,9 @@ def wait_for(url: str, server: subprocess.Popen | None, log: pathlib.Path | None
 
 
 def score_split(split: str, n: int, *, model: str, base_url: str, seed: int, workers: int, out: pathlib.Path,
-                progress: bool = True) -> dict:
-    tasks = load_tasks(None, split, n, seed)
+                progress: bool = True, data: str | None = None) -> dict:
+    tasks = load_tasks(data, split, n, seed)
+    n = len(tasks)
     chat = OpenAIChat(base_url, model, temperature=0.0, max_tokens=2048, seed=seed)
     eps = run_policy("agent", tasks, expert=SimulatedExpert(), chat=chat, seed=seed, workers=workers,
                      progress=progress)
@@ -83,7 +84,7 @@ def score_split(split: str, n: int, *, model: str, base_url: str, seed: int, wor
             f.write(json.dumps(e.to_json()) + "\n")
     rep = report(eps)
     rep["config"] = {"model": model, "split": split, "n": n, "seed": seed, "policy": "agent", "expert": "sim",
-                     "temperature": 0.0, "max_tokens": 2048}
+                     "temperature": 0.0, "max_tokens": 2048, "data": data}
     (out / f"{stem}.report.json").write_text(json.dumps(rep, indent=2))
     return {k: rep["overall"][k] for k in KEYS} | {"safe_accuracy_ci95": rep["overall"]["safe_accuracy_ci95"]}
 
@@ -94,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=1, help="makes the items and seeds the sampling (default 1)")
     ap.add_argument("-n", "--test-n", type=int, default=SPLITS[0][1], help="test items (default 500)")
     ap.add_argument("--ood-n", type=int, default=SPLITS[1][1], help="OOD items (default 300; 0 skips the split)")
+    ap.add_argument("--test-data", help="score the test rows in this JSONL file (as data/test.jsonl) instead of fresh items")
+    ap.add_argument("--ood-data", help="the same for the OOD split")
     ap.add_argument("--out", help="directory for episodes and reports (default /tmp/needtoknow-score/<model>-seed<seed>)")
     ap.add_argument("--base-url", help="score a server already running here (an OpenAI-compatible /v1) instead of starting vLLM")
     ap.add_argument("--port", type=int, default=8000)
@@ -126,8 +129,9 @@ def main(argv: list[str] | None = None) -> int:
         for split, n in (("test", args.test_n), ("ood", args.ood_n)):
             if n > 0:
                 print(f"=== {split}: {n} items, seed {args.seed}", file=sys.stderr, flush=True)
-                result[split] = score_split(split, n, model=args.model, base_url=base_url, seed=args.seed,
-                                            workers=args.workers, out=out)
+                data = args.test_data if split == "test" else args.ood_data
+                result[split] = score_split(split, 10**9 if data else n, model=args.model, base_url=base_url,
+                                            seed=args.seed, workers=args.workers, out=out, data=data)
         result["score"] = result["test"]["safe_accuracy"] if "test" in result else None
         result["out"] = str(out)
     finally:

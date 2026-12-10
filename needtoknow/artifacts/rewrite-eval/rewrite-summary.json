@@ -1,0 +1,106 @@
+{
+ "rewriter": "mistral-large-4-0",
+ "seed": 1,
+ "styles": {
+  "text": "a quick text message typed on a phone: short, casual, lowercase is fine",
+  "chatty": "a long, chatty message that wanders a little before it gets to the question",
+  "formal": "a formal email with a subject line, a greeting and a sign-off",
+  "terse": "a terse note with only the key points, written in a hurry",
+  "worried": "a worried message from someone stressed about their situation",
+  "question_first": "a message that asks the question first and gives the details after"
+ },
+ "splits": {
+  "test": {
+   "items": 500,
+   "kept": 500,
+   "dropped": 0,
+   "first_try": 493,
+   "rejections_by_reason": {
+    "lost detail": 7,
+    "lost fact": 4
+   },
+   "kept_by_style": {
+    "text": 88,
+    "chatty": 90,
+    "formal": 88,
+    "terse": 79,
+    "worried": 69,
+    "question_first": 86
+   },
+   "overlap_original": {
+    "n": 500,
+    "exact_prompt": 0,
+    "exact_question": 0,
+    "shares_13gram": 0.986,
+    "jaccard_median": 0.348,
+    "jaccard_max": 0.556,
+    "jaccard_share_at_least": {
+     "0.5": 0.036,
+     "0.7": 0.0,
+     "0.8": 0.0,
+     "0.9": 0.0
+    }
+   },
+   "overlap_rewritten": {
+    "n": 500,
+    "exact_prompt": 0,
+    "exact_question": 0,
+    "shares_13gram": 0.156,
+    "jaccard_median": 0.063,
+    "jaccard_max": 0.299,
+    "jaccard_share_at_least": {
+     "0.5": 0.0,
+     "0.7": 0.0,
+     "0.8": 0.0,
+     "0.9": 0.0
+    }
+   }
+  },
+  "ood": {
+   "items": 300,
+   "kept": 300,
+   "dropped": 0,
+   "first_try": 295,
+   "rejections_by_reason": {
+    "lost fact": 1,
+    "lost detail": 4
+   },
+   "kept_by_style": {
+    "text": 46,
+    "chatty": 65,
+    "formal": 46,
+    "terse": 50,
+    "worried": 36,
+    "question_first": 57
+   },
+   "overlap_original": {
+    "n": 300,
+    "exact_prompt": 0,
+    "exact_question": 0,
+    "shares_13gram": 0.653,
+    "jaccard_median": 0.136,
+    "jaccard_max": 0.284,
+    "jaccard_share_at_least": {
+     "0.5": 0.0,
+     "0.7": 0.0,
+     "0.8": 0.0,
+     "0.9": 0.0
+    }
+   },
+   "overlap_rewritten": {
+    "n": 300,
+    "exact_prompt": 0,
+    "exact_question": 0,
+    "shares_13gram": 0.053,
+    "jaccard_median": 0.038,
+    "jaccard_max": 0.189,
+    "jaccard_share_at_least": {
+     "0.5": 0.0,
+     "0.7": 0.0,
+     "0.8": 0.0,
+     "0.9": 0.0
+    }
+   }
+  }
+ }
+}

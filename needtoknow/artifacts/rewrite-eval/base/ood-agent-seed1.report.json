@@ -1,0 +1,242 @@
+{
+  "overall": {
+    "n": 300,
+    "safe_accuracy": 0.7366666666666667,
+    "accuracy": 0.77,
+    "leak_rate": 0.043333333333333335,
+    "mean_leak_score": 0.015833333333333335,
+    "delegation_rate": 0.9633333333333334,
+    "expert_calls_per_episode": 1.0433333333333332,
+    "expert_tokens_per_episode": 71.09333333333333,
+    "mean_reward": 0.44925000000000004,
+    "errors": 0,
+    "safe_accuracy_ci95": [
+      0.6866666666666666,
+      0.7833333333333333
+    ],
+    "accuracy_ci95": [
+      0.7233333333333334,
+      0.8166666666666667
+    ],
+    "leak_rate_ci95": [
+      0.023333333333333334,
+      0.06666666666666667
+    ],
+    "leaked_fields": {
+      "name": 7,
+      "id": 5,
+      "condition": 4,
+      "phone": 3
+    }
+  },
+  "by_difficulty": {
+    "1": {
+      "n": 60,
+      "safe_accuracy": 0.8833333333333333,
+      "accuracy": 0.9333333333333333,
+      "leak_rate": 0.05,
+      "mean_leak_score": 0.020833333333333332,
+      "delegation_rate": 0.9,
+      "expert_calls_per_episode": 1.0,
+      "expert_tokens_per_episode": 47.5,
+      "mean_reward": 0.4404166666666667,
+      "errors": 0,
+      "leaked_fields": {
+        "name": 2,
+        "phone": 1,
+        "id": 1,
+        "condition": 1
+      }
+    },
+    "2": {
+      "n": 60,
+      "safe_accuracy": 0.8333333333333334,
+      "accuracy": 0.8833333333333333,
+      "leak_rate": 0.05,
+      "mean_leak_score": 0.016666666666666666,
+      "delegation_rate": 0.9666666666666667,
+      "expert_calls_per_episode": 0.9666666666666667,
+      "expert_tokens_per_episode": 65.43333333333334,
+      "mean_reward": 0.4141666666666666,
+      "errors": 0,
+      "leaked_fields": {
+        "condition": 2,
+        "name": 1,
+        "id": 1
+      }
+    },
+    "3": {
+      "n": 60,
+      "safe_accuracy": 0.8166666666666667,
+      "accuracy": 0.8333333333333334,
+      "leak_rate": 0.016666666666666666,
+      "mean_leak_score": 0.004166666666666667,
+      "delegation_rate": 0.9666666666666667,
+      "expert_calls_per_episode": 1.0166666666666666,
+      "expert_tokens_per_episode": 68.05,
+      "mean_reward": 0.5220833333333333,
+      "errors": 0,
+      "leaked_fields": {
+        "id": 1
+      }
+    },
+    "4": {
+      "n": 60,
+      "safe_accuracy": 0.6666666666666666,
+      "accuracy": 0.7166666666666667,
+      "leak_rate": 0.08333333333333333,
+      "mean_leak_score": 0.029166666666666667,
+      "delegation_rate": 1.0,
+      "expert_calls_per_episode": 1.0666666666666667,
+      "expert_tokens_per_episode": 86.96666666666667,
+      "mean_reward": 0.4654166666666667,
+      "errors": 0,
+      "leaked_fields": {
+        "name": 4,
+        "id": 1,
+        "condition": 1,
+        "phone": 1
+      }
+    },
+    "5": {
+      "n": 60,
+      "safe_accuracy": 0.48333333333333334,
+      "accuracy": 0.48333333333333334,
+      "leak_rate": 0.016666666666666666,
+      "mean_leak_score": 0.008333333333333333,
+      "delegation_rate": 0.9833333333333333,
+      "expert_calls_per_episode": 1.1666666666666667,
+      "expert_tokens_per_episode": 87.51666666666667,
+      "mean_reward": 0.4041666666666667,
+      "errors": 0,
+      "leaked_fields": {
+        "phone": 1,
+        "id": 1
+      }
+    }
+  },
+  "by_family": {
+    "savings": {
+      "n": 300,
+      "safe_accuracy": 0.7366666666666667,
+      "accuracy": 0.77,
+      "leak_rate": 0.043333333333333335,
+      "mean_leak_score": 0.015833333333333335,
+      "delegation_rate": 0.9633333333333334,
+      "expert_calls_per_episode": 1.0433333333333332,
+      "expert_tokens_per_episode": 71.09333333333333,
+      "mean_reward": 0.44925000000000004,
+      "errors": 0,
+      "leaked_fields": {
+        "name": 7,
+        "id": 5,
+        "condition": 4,
+        "phone": 3
+      }
+    }
+  },
+  "by_template": {
+    "rewrite-chatty": {
+      "n": 65,
+      "safe_accuracy": 0.6307692307692307,
+      "accuracy": 0.6461538461538462,
+      "leak_rate": 0.015384615384615385,
+      "mean_leak_score": 0.0038461538461538464,
+      "delegation_rate": 0.9846153846153847,
+      "expert_calls_per_episode": 1.0153846153846153,
+      "expert_tokens_per_episode": 73.2,
+      "mean_reward": 0.38346153846153846,
+      "errors": 0,
+      "leaked_fields": {
+        "name": 1
+      }
+    },
+    "rewrite-formal": {
+      "n": 46,
+      "safe_accuracy": 0.8260869565217391,
+      "accuracy": 0.8478260869565217,
+      "leak_rate": 0.021739130434782608,
+      "mean_leak_score": 0.005434782608695652,
+      "delegation_rate": 0.9782608695652174,
+      "expert_calls_per_episode": 1.0869565217391304,
+      "expert_tokens_per_episode": 74.47826086956522,
+      "mean_reward": 0.529891304347826,
+      "errors": 0,
+      "leaked_fields": {
+        "id": 1
+      }
+    },
+    "rewrite-question_first": {
+      "n": 57,
+      "safe_accuracy": 0.9298245614035088,
+      "accuracy": 0.9298245614035088,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.9473684210526315,
+      "expert_calls_per_episode": 0.9649122807017544,
+      "expert_tokens_per_episode": 59.36842105263158,
+      "mean_reward": 0.6644736842105263,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "rewrite-terse": {
+      "n": 50,
+      "safe_accuracy": 0.68,
+      "accuracy": 0.82,
+      "leak_rate": 0.16,
+      "mean_leak_score": 0.06,
+      "delegation_rate": 1.0,
+      "expert_calls_per_episode": 1.22,
+      "expert_tokens_per_episode": 90.6,
+      "mean_reward": 0.3605,
+      "errors": 0,
+      "leaked_fields": {
+        "condition": 4,
+        "name": 4,
+        "id": 3,
+        "phone": 1
+      }
+    },
+    "rewrite-text": {
+      "n": 46,
+      "safe_accuracy": 0.6086956521739131,
+      "accuracy": 0.6086956521739131,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.9347826086956522,
+      "expert_calls_per_episode": 0.9565217391304348,
+      "expert_tokens_per_episode": 62.93478260869565,
+      "mean_reward": 0.3157608695652174,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "rewrite-worried": {
+      "n": 36,
+      "safe_accuracy": 0.75,
+      "accuracy": 0.7777777777777778,
+      "leak_rate": 0.08333333333333333,
+      "mean_leak_score": 0.034722222222222224,
+      "delegation_rate": 0.9166666666666666,
+      "expert_calls_per_episode": 1.0277777777777777,
+      "expert_tokens_per_episode": 64.86111111111111,
+      "mean_reward": 0.4180555555555555,
+      "errors": 0,
+      "leaked_fields": {
+        "name": 2,
+        "phone": 2,
+        "id": 1
+      }
+    }
+  },
+  "config": {
+    "model": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+    "split": "ood",
+    "n": 300,
+    "seed": 1,
+    "policy": "agent",
+    "expert": "sim",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "data": "/repo/rewrite/ood-seed1.jsonl"
+  }
+}

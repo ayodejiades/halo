@@ -57,6 +57,20 @@ With Mistral Large 4 on OOD, the base wins on safe accuracy: it sends every OOD 
 Need-to-Know answers 40% of them itself. Counting the cost of each question sent, Need-to-Know still scores higher
 (mean reward 0.748 against 0.662), and it leaked nothing where the base leaked in 1.7% of episodes.
 
+**In other words.** The messages come from templates, so the seed-1 items were also reworded by Mistral Large 4 in
+six styles (a phone text, a chatty message, a formal email, a terse note, a worried message, question first),
+keeping every planted detail and every fact the answer needs. Reworded, 15.6% of test messages share a 13-word run
+with a training message (98.6% before). Safe accuracy, templated → reworded:
+
+| Seed 1 | Base | Need-to-Know |
+|---|---|---|
+| Test | 0.644 → 0.658 | 0.968 → **0.958** |
+| OOD | 0.820 → 0.737 | 0.883 → 0.730 |
+
+Need-to-Know leaked nothing in either (the base: 29.0% and 4.3%). On the trained families the result holds; on the
+unseen family, reworded, it asks less (61% → 49%) and gets 54% of the questions it answers alone right, so it is no
+better than the base there.
+
 **When it asks.** On the seed-0 test set it asks on 36% of questions and scores 0.966. Answering everything alone
 scores 0.692. Asking about a random 39% of questions with a perfect essentials-only query scores 0.804. It never asks
 at the easiest level and asks on 50 to 68% of the three hardest.
@@ -118,7 +132,8 @@ and return the expert's reply as the tool result. The query is the only text mea
 ## Limits
 
 - Every person and message is synthetic, in English, and built from five task families. The model has not been
-  tested on real messages.
+  tested on real messages; reworded by another model, the trained families hold (0.958) but the unseen family does
+  not (0.730, the base 0.737): when to ask is partly read from how a message is worded.
 - The leak check finds the details planted in each message. A detail sent in another form, such as a name broken
   into fragments (1 of 3,968 training rollouts), is caught only by the White Circle judge, which itself passes lone
   medicine names.

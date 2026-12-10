@@ -534,6 +534,15 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual((first["model"], first["seed"], first["temperature"]), ("some/model", 3, 0.0))
         self.assertEqual(first["tools"][0]["function"]["name"], "ask_expert")
 
+    def test_scores_the_rows_of_a_data_file_when_given_one(self):
+        rows = [e.to_row() for e in generate("test", 7, 5)]
+        data = pathlib.Path(self.dir.name, "rows.jsonl")
+        data.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        code, r = self.score("--seed", "1", "--test-data", str(data), "--ood-n", "0")
+        self.assertEqual((code, r["test"]["n"]), (0, 7))
+        eps = [json.loads(line) for line in pathlib.Path(self.dir.name, "test-agent-seed1.jsonl").read_text().splitlines()]
+        self.assertEqual([e["task_id"] for e in eps], [json.loads(row["task"])["id"] for row in rows])
+
     def test_a_new_seed_makes_new_items_from_the_held_out_questions(self):
         from needtoknow.compose import partition
         from needtoknow.evaluate import load_tasks

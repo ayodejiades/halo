@@ -49,7 +49,7 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 52 tests
+python -m unittest discover -s tests -t .                    # 53 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
 python -m needtoknow.overlap --seeds 0 1 2 3                  # how close eval items come to training
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
@@ -166,6 +166,26 @@ safe accuracy on test. Each seed draws new people and wordings around questions 
 question space, so every seed is fresh items. Episodes and reports go to `/tmp/needtoknow-score/<model>-seed<seed>`;
 `--help` lists the options, such as `--base-url` for a server that is already running. On Hugging Face Jobs,
 `HF_USER=<you> SEEDS="1 2 3" scripts/hf_jobs_score.sh <model> <tag>` runs it once per seed.
+
+### The same items in other words
+
+The generator writes messages from a few templates, so a model could lean on their fixed wording. To test that,
+`scripts/rewrite_eval.py` has a language model (Mistral Large 4 by default, through the `EXPERT_*` settings in
+`.env`) rewrite a seed's test and OOD messages in its own words and in one of six styles: a quick text, a long chatty
+message, a formal email, a terse note, a worried message, or the question first. A rewrite is kept only if the leak
+checker still finds every planted detail in it, every number or date the question needs is still there, it states
+no answer the original did not, and the rewriter, asked separately, judges it the same question. Then the scorer
+reads the kept rows instead of making fresh ones:
+
+```bash
+python scripts/rewrite_eval.py --seed 1 --out results/rewrite            # writes test-seed1.jsonl, ood-seed1.jsonl
+bash scripts/score.sh <model> 1 --test-data results/rewrite/test-seed1.jsonl --ood-data results/rewrite/ood-seed1.jsonl
+```
+
+On seed 1 (`artifacts/rewrite-eval/`, compared by `python3 scripts/rewrite_compare.py` from the repository root),
+safe accuracy templated → reworded was 0.968 → 0.958 on test and 0.883 → 0.730 on OOD for Need-to-Know, 0.644 →
+0.658 and 0.820 → 0.737 for the base; Need-to-Know leaked nothing in either. On the unseen OOD family, reworded, it
+asked less often and answered more questions alone that it got wrong.
 
 ## Metrics
 
