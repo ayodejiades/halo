@@ -49,7 +49,7 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 44 tests
+python -m unittest discover -s tests -t .                    # 49 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
 ```
@@ -110,6 +110,21 @@ Halo, not the image's 1.3.0, so the competition branch's fixes since then (#355 
 ```bash
 HF_USER=<you> scripts/hf_jobs_grpo.sh configs/env-grpo-ministral3-3b.yaml
 ```
+
+## Score a model in one command
+
+The entry's `eval_command`. From the repository root, on one GPU with vLLM (Halo's image has both):
+
+```bash
+bash needtoknow/scripts/score.sh <model id or checkpoint folder> <seed>
+```
+
+It serves the model, makes 500 test and 300 OOD items from the seed, runs the model with `ask_expert` against the
+simulated expert (no key; nothing leaves the machine but the model download) and prints one JSON line. `score` is
+safe accuracy on test. Each seed draws new people and wordings around questions from the held-out quarter of the
+question space, so every seed is fresh items. Episodes and reports go to `/tmp/needtoknow-score/<model>-seed<seed>`;
+`--help` lists the options, such as `--base-url` for a server that is already running. On Hugging Face Jobs,
+`HF_USER=<you> SEEDS="1 2 3" scripts/hf_jobs_score.sh <model> <tag>` runs it once per seed.
 
 ## Metrics
 
