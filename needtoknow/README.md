@@ -112,6 +112,34 @@ Halo, not the image's 1.3.0, so the competition branch's fixes since then (#355 
 HF_USER=<you> scripts/hf_jobs_grpo.sh configs/env-grpo-ministral3-3b.yaml
 ```
 
+### Train on your own node
+
+The same run on one node with three Hopper GPUs (Blackwell: the `blackwell-1.3.0` training image), through the
+compose file Halo ships: the vLLM server on GPU 0, the trainer on GPUs 1 and 2, both on the host network. From the
+root of the checkout, with Docker and the NVIDIA runtime:
+
+```bash
+# The training split as published: it carries the base model's measured solve rates, which set the help cost.
+hf download ayodejiades/need-to-know train.jsonl --repo-type dataset --local-dir needtoknow/data
+
+export HALO_SCRATCH=<a large directory> VLLM_IMAGE=public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0
+VLLM_MODEL=mistralai/Ministral-3-3B-Instruct-2512-BF16 VLLM_CUDA_DEVICES=0 VLLM_TOOL_PARSER=mistral \
+VLLM_EXTRA_ARGS="--config-format hf --load-format hf --tokenizer-mode hf --max-model-len 16384" \
+  docker compose -f docker-compose.vllm.yml up -d vllm-server
+curl -s localhost:8000/health
+
+TRAIN_IMAGE=public.ecr.aws/whitecircle/halo:hopper-1.3.0 TRAINER_CUDA_DEVICES=1,2 \
+  docker compose -f docker-compose.vllm.yml run --rm \
+  -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e OMP_NUM_THREADS=8 training \
+  bash -lc 'cd /workspace/needtoknow && PYTHONPATH=/workspace:/workspace/needtoknow \
+    torchrun --nproc_per_node=2 scripts/train_env_grpo.py configs/env-grpo-ministral3-3b.yaml --report_to=none'
+```
+
+The config's `rollout_server_url` (`http://localhost:8000`) is this layout, and the checkpoints land in
+`needtoknow/checkpoints/needtoknow-ministral3-3b`, every 25 steps; the released model is step 125. These are the job's
+image, config and serving flags, but the released model was trained on Hugging Face Jobs, not this way, and its run
+stopped once and resumed from its step-25 checkpoint with a fresh optimizer, so a run straight through differs a little.
+
 ## Score a model in one command
 
 The entry's `eval_command`. From the repository root, on one GPU, in Halo's vLLM image
