@@ -6,10 +6,18 @@ episode (the model's answer, each query it sent the expert, `correct`, `leaked_a
 metrics overall and by level, family and message style, and the logs are gzipped. The Mistral API reply caches are
 left out. `r25s125` is checkpoint 125 of training run `ntk-grpo-3b-1205e-r25`, the released model.
 
+`modal-score-hub125-1210-1622` is the eval command run on Modal instead, after the model repo went public: a clean
+`git archive` of commit `94db713b`, Halo's `vllm-0.32.0-1.3.0` image, one H200, no token, `bash
+needtoknow/scripts/score.sh ayodejiades/need-to-know-ministral-3-3b 1`. It kept the reports, `score.json` and the
+command's log, not the episodes, and wrote nothing inside the repository. `modal_run.py` is the script that ran it.
+The image's own `sitecustomize.py` hides Modal's, so the script puts Modal's packages at the end of the image's
+`PYTHONPATH` and gives the command the image's original value.
+
 | Number | Where |
 |---|---|
 | Headline, per-seed test, leaks, asks and OOD | `ntk-score-base-1210-0937/seed{1,2,3}/score.json` and `ntk-score-r25s125-1210-0937/seed{1,2,3}/score.json` |
 | Rerun from the published repo | `ntk-score-hub125-1210-1230/seed{1,2,3}/score.json` |
+| Rerun on Modal, public repo, no token | `modal-score-hub125-1210-1622/seed1/score.json`: test 0.968, OOD 0.880, 0 leaks, 0 errors |
 | Real experts | `ntk-experts-{base,r25s125}-1210-0841/`: `*-api.report.json` with Mistral Small 3.2 24B Instruct served in the job, `*-cloud-api.report.json` with `mistral-large-4-0` on the Mistral API; `job.log.gz` names each |
 | Checkpoint choice and random routing | `ntk-eval-r25s{100,125,150}-1210-0821/`, seed 0, simulated expert |
 | MMLU and SimpleQA | `ntk-regression-1210-1006/{mmlu,simpleqa}-{base,ckpt}.json*`, one row per question with `success`; `ckpt` is r25s125 |
