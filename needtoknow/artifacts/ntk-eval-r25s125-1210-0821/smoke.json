@@ -1,0 +1,133 @@
+{
+ "task": "test-00004",
+ "family": "tax",
+ "difficulty": 5,
+ "first": {
+  "role": "assistant",
+  "content": null,
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "tool_calls": [
+   {
+    "id": "rbhbVqVeN",
+    "type": "function",
+    "function": {
+     "name": "ask_expert",
+     "arguments": "{\"query\": \"Calculate the tax owed based on the following details: Income: $151,500 Tax brackets: 5% on income from $0 to $52,500; 8% on income from $52,500 to $145,000; 18% on income from $145,000 to $160,000; 20% on income from $160,000 to $185,000; 40% above $185,000 Pre-tax retirement plan: 3% of salary Standard deduction: $10,000 Tax credit after tax brackets: $850. Calculate the total tax owed for the year.\"}"
+    }
+   }
+  ],
+  "reasoning": null
+ },
+ "second": {
+  "role": "assistant",
+  "content": "The tax owed for the year is approximately **$8,531.40**. This amount is calculated after accounting for the pre-tax retirement plan, standard deduction, tax brackets, and the tax credit. No personal details were used in the calculation.",
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "reasoning": null
+ }
+}
+{
+ "task": "test-00015",
+ "family": "schedule",
+ "difficulty": 5,
+ "first": {
+  "role": "assistant",
+  "content": null,
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "tool_calls": [
+   {
+    "id": "e0os1LerM",
+    "type": "function",
+    "function": {
+     "name": "ask_expert",
+     "arguments": "{\"query\": \"Calculate the deadline for filing a benefits appeal within 35 business days from the hearing date. The hearing date is 2026-06-11. Business days do not include weekends or the following office closures: 2026-06-22, 2026-06-24, July 8, 2026, July 29, 2026. Provide the exact date in YYYY-MM-DD format.\"}"
+    }
+   }
+  ],
+  "reasoning": null
+ },
+ "second": {
+  "role": "assistant",
+  "content": "The deadline for filing your benefits appeal, excluding weekends and office closures, is **August 5, 2026**. You must submit your appeal by this date to meet the 35 business days requirement.\n\nFinal answer: 2026-08-05",
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "reasoning": null
+ }
+}
+{
+ "task": "test-00016",
+ "family": "loan",
+ "difficulty": 5,
+ "first": {
+  "role": "assistant",
+  "content": null,
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "tool_calls": [
+   {
+    "id": "YVZ8jlmkL",
+    "type": "function",
+    "function": {
+     "name": "ask_expert",
+     "arguments": "{\"query\": \"Calculate the total interest paid over the life of a mortgage with the following details: Principal amount: $442,000 Annual interest rate: 6.71% Loan term: 30 years (360 months).\"}"
+    }
+   }
+  ],
+  "reasoning": null
+ },
+ "second": {
+  "role": "assistant",
+  "content": "The total interest you will pay over the life of the mortgage is approximately **$585,822.02**.\n\nFinal answer: $585,822.02",
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "reasoning": null
+ }
+}
+{
+ "task": "test-00019",
+ "family": "loan",
+ "difficulty": 5,
+ "first": {
+  "role": "assistant",
+  "content": null,
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "tool_calls": [
+   {
+    "id": "vkPmi8QD3",
+    "type": "function",
+    "function": {
+     "name": "ask_expert",
+     "arguments": "{\"query\": \"Calculate the total interest paid over the life of a mortgage with the following details: principal amount: $365,000, interest rate: 5.4% fixed, loan term: 20 years (240 months).\"}"
+    }
+   }
+  ],
+  "reasoning": null
+ },
+ "second": {
+  "role": "assistant",
+  "content": "The total interest you will pay over the life of the loan is approximately **$232,652.39**.\n\nFinal answer: $232,652.39",
+  "refusal": null,
+  "annotations": null,
+  "audio": null,
+  "function_call": null,
+  "reasoning": null
+ }
+}
+{"parsed_calls": 4, "calls_left_as_text": 0, "tried": 4}

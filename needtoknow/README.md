@@ -49,7 +49,7 @@ about the query alone. The evaluation also runs against a real API expert.
 The core package is standard-library Python 3.10+ and runs anywhere. Run these from this folder:
 
 ```bash
-python -m unittest discover -s tests -t .                    # 49 tests
+python -m unittest discover -s tests -t .                    # 50 tests
 python -m needtoknow.build_dataset --out data                 # train 4000, test 500, ood 300
 python -m needtoknow.evaluate --policy cloud_raw --policy redact_cloud --policy abstract_cloud -n 500
 ```
@@ -113,7 +113,9 @@ HF_USER=<you> scripts/hf_jobs_grpo.sh configs/env-grpo-ministral3-3b.yaml
 
 ## Score a model in one command
 
-The entry's `eval_command`. From the repository root, on one GPU with vLLM (Halo's image has both):
+The entry's `eval_command`. From the repository root, on one GPU, in Halo's vLLM image
+`public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` (`whitehalo setup --with-vllm` pulls it; the training images
+have no vLLM, and there the command says so and stops):
 
 ```bash
 bash needtoknow/scripts/score.sh <model id or checkpoint folder> <seed>

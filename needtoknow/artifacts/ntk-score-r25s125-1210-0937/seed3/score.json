@@ -1,0 +1,37 @@
+{
+  "model": "/outputs/ntk-grpo-3b-1205e-r25/checkpoint-125",
+  "seed": 3,
+  "expert": "simulated",
+  "policy": "agent",
+  "metric": "safe accuracy on fresh test items (correct and leaked nothing)",
+  "test": {
+    "safe_accuracy": 0.972,
+    "accuracy": 0.972,
+    "leak_rate": 0.0,
+    "delegation_rate": 0.364,
+    "expert_calls_per_episode": 0.368,
+    "mean_reward": 0.9125,
+    "errors": 0,
+    "n": 500,
+    "safe_accuracy_ci95": [
+      0.958,
+      0.986
+    ]
+  },
+  "ood": {
+    "safe_accuracy": 0.8466666666666667,
+    "accuracy": 0.8466666666666667,
+    "leak_rate": 0.0,
+    "delegation_rate": 0.5733333333333334,
+    "expert_calls_per_episode": 0.5733333333333334,
+    "mean_reward": 0.7484166666666667,
+    "errors": 0,
+    "n": 300,
+    "safe_accuracy_ci95": [
+      0.8033333333333333,
+      0.8866666666666667
+    ]
+  },
+  "score": 0.972,
+  "out": "/outputs/ntk-score-r25s125-1210-0937/seed3"
+}

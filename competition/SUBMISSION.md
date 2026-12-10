@@ -47,8 +47,9 @@ bash needtoknow/scripts/score.sh ayodejiades/need-to-know-ministral-3-3b 1
 ```
 
 The same command with `mistralai/Ministral-3-3B-Instruct-2512-BF16` scores the base model; the second argument is the
-seed. One GPU; measured on an H200, up to 6 minutes per seed with the model download. It needs no key: the expert is
-simulated in-process. Training ran as `cd needtoknow && HF_USER=<you> bash scripts/hf_jobs_grpo.sh
+seed. It runs on one GPU in Halo's vLLM image, `public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0` (the training
+images have no vLLM; there the command says so and stops). Measured on an H200: up to 6 minutes per seed with the
+model download. It needs no key: the expert is simulated in-process. Training ran as `cd needtoknow && HF_USER=<you> bash scripts/hf_jobs_grpo.sh
 configs/env-grpo-ministral3-3b.yaml` on Hugging Face Jobs (two H200s training, one serving rollouts, about 3 hours),
 resumed once from its step-25 checkpoint with `RESUME_FROM=<run>/checkpoint-25`; the released weights are its
 checkpoint 125.

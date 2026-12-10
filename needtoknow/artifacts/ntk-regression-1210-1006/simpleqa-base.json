@@ -1,0 +1,1702 @@
+[
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 27,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 48,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.0,
+        "success": false,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 4,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 43,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 80,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 48,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 51,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 61,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.0,
+        "success": true,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 13,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 70,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 62,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 48,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 45,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 60,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 81,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 40,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 62,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 64,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 44,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 58,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 43,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 52,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 76,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 62,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.0,
+        "success": true,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 12,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 47,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 64,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 120,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 66,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.0,
+        "success": false,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 21,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 35,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 71,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 54,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 43,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 34,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 45,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 66,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 32,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 69,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 58,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 37,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 56,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 45,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 38,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 31,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 49,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 39,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 41,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 39,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 31,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 40,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 43,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.0,
+        "success": false,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 28,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 82,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 39,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.0,
+        "success": false,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 36,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 70,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.0,
+        "success": false,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 89,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.1,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 2,
+          "completion_tokens": 121,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 32,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.0,
+        "success": false,
+        "stats": {
+          "generations": 1,
+          "tool_calls": 0,
+          "completion_tokens": 20,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 61,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 59,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 66,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 44,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 100,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 51,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 49,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 80,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 71,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 47,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 46,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 45,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 36,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 53,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 67,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 41,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 31,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 48,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 94,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 38,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 72,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 43,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 109,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 111,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 56,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 41,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 40,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 40,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 54,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 64,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 65,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 60,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 52,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 100,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 35,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 55,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 50,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 0.05,
+        "success": false,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 53,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  },
+  {
+    "group": null,
+    "id": null,
+    "samples": [
+      {
+        "reward": 1.05,
+        "success": true,
+        "stats": {
+          "generations": 2,
+          "tool_calls": 1,
+          "completion_tokens": 48,
+          "length_capped": false,
+          "empty_turns": 0
+        }
+      }
+    ]
+  }
+]

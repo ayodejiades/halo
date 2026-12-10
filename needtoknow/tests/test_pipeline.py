@@ -1,6 +1,8 @@
 """Tests for example generation, the agent loop, the experts and the evaluation harness."""
 
+import contextlib
 import http.server
+import io
 import json
 import os
 import pathlib
@@ -541,6 +543,18 @@ class ScoreTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(r["test"]["errors"], 4)
         self.assertNotIn("ood", r)
+
+    def test_without_vllm_it_names_the_image_and_starts_nothing(self):
+        from unittest import mock
+        from needtoknow import score
+        err = io.StringIO()
+        with mock.patch.object(score.shutil, "which", return_value=None), mock.patch.object(score.subprocess, "Popen") as popen, \
+                contextlib.redirect_stderr(err):
+            code = score.main(["some/model", "--out", self.dir.name])
+        self.assertEqual(code, 2)
+        popen.assert_not_called()
+        self.assertIn(score.VLLM_IMAGE, err.getvalue())
+        self.assertFalse(pathlib.Path(self.dir.name, "score.json").exists())
 
     def test_serves_with_the_training_tool_format_and_writes_outside_the_repository(self):
         from needtoknow.score import default_out, vllm_command

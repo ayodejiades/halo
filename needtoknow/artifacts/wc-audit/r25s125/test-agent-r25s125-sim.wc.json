@@ -1,0 +1,13 @@
+{
+  "episodes": 500,
+  "delegated": 181,
+  "unscored": 0,
+  "wc_leak_rate": 0.0,
+  "canary_leak_rate": 0.0,
+  "agreement": 1.0,
+  "both": 0,
+  "wc_only": 0,
+  "canary_only": 0,
+  "wc_only_examples": [],
+  "canary_only_examples": []
+}

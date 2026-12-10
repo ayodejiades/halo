@@ -13,6 +13,9 @@ training never saw, half of it in a message format training never saw either.
 The simulated expert runs in-process, so no key is needed and nothing leaves the machine but the model
 download. Episodes and reports go to --out, by default /tmp/needtoknow-score/<model>-seed<seed>, outside the
 repository. With --base-url it scores a server that is already running instead of starting vLLM.
+
+It needs vLLM, which Halo's vLLM image has and its training images do not: run it in
+public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0 (`whitehalo setup --with-vllm` pulls it).
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -35,6 +39,7 @@ SPLITS = (("test", 500), ("ood", 300))
 KEYS = ("safe_accuracy", "accuracy", "leak_rate", "delegation_rate", "expert_calls_per_episode", "mean_reward",
         "errors", "n")
 MAX_ERROR_SHARE = 0.02  # more failed episodes than this and the run is not a score
+VLLM_IMAGE = "public.ecr.aws/whitecircle/halo:vllm-0.32.0-1.3.0"  # where the scores were measured
 
 
 def vllm_command(model: str, port: int, gpu_util: float) -> list[str]:
@@ -96,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=64)
     ap.add_argument("--startup-timeout", type=float, default=1800.0, help="seconds to wait for vLLM, download included")
     args = ap.parse_args(argv)
+    if args.base_url is None and shutil.which("vllm") is None:
+        print(f"vLLM is not installed here, and this command serves the model with it. Run it in Halo's vLLM image, "
+              f"{VLLM_IMAGE} (`whitehalo setup --with-vllm` pulls it), or pass --base-url to score a server "
+              f"that is already running.", file=sys.stderr)
+        return 2
 
     out = pathlib.Path(args.out) if args.out else default_out(args.model, args.seed)
     out.mkdir(parents=True, exist_ok=True)

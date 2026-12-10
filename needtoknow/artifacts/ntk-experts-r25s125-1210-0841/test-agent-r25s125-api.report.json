@@ -1,0 +1,234 @@
+{
+  "overall": {
+    "n": 500,
+    "safe_accuracy": 0.93,
+    "accuracy": 0.93,
+    "leak_rate": 0.0,
+    "mean_leak_score": 0.0,
+    "delegation_rate": 0.358,
+    "expert_calls_per_episode": 0.368,
+    "expert_tokens_per_episode": 477.914,
+    "mean_reward": 0.87145,
+    "errors": 0,
+    "safe_accuracy_ci95": [
+      0.906,
+      0.952
+    ],
+    "accuracy_ci95": [
+      0.906,
+      0.952
+    ],
+    "leak_rate_ci95": [
+      0.0,
+      0.0
+    ],
+    "leaked_fields": {}
+  },
+  "by_difficulty": {
+    "1": {
+      "n": 100,
+      "safe_accuracy": 0.97,
+      "accuracy": 0.97,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.0,
+      "expert_calls_per_episode": 0.0,
+      "expert_tokens_per_episode": 0.0,
+      "mean_reward": 0.97,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "2": {
+      "n": 100,
+      "safe_accuracy": 0.92,
+      "accuracy": 0.92,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.05,
+      "expert_calls_per_episode": 0.05,
+      "expert_tokens_per_episode": 40.52,
+      "mean_reward": 0.89875,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "3": {
+      "n": 100,
+      "safe_accuracy": 0.96,
+      "accuracy": 0.96,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.5,
+      "expert_calls_per_episode": 0.5,
+      "expert_tokens_per_episode": 508.86,
+      "mean_reward": 0.81,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "4": {
+      "n": 100,
+      "safe_accuracy": 0.98,
+      "accuracy": 0.98,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.57,
+      "expert_calls_per_episode": 0.57,
+      "expert_tokens_per_episode": 672.49,
+      "mean_reward": 0.8945000000000001,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "5": {
+      "n": 100,
+      "safe_accuracy": 0.82,
+      "accuracy": 0.82,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.67,
+      "expert_calls_per_episode": 0.72,
+      "expert_tokens_per_episode": 1167.7,
+      "mean_reward": 0.7839999999999999,
+      "errors": 0,
+      "leaked_fields": {}
+    }
+  },
+  "by_family": {
+    "arrangements": {
+      "n": 100,
+      "safe_accuracy": 0.9,
+      "accuracy": 0.9,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.12,
+      "expert_calls_per_episode": 0.12,
+      "expert_tokens_per_episode": 104.19,
+      "mean_reward": 0.8815000000000001,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "dosage": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.0,
+      "expert_calls_per_episode": 0.0,
+      "expert_tokens_per_episode": 0.0,
+      "mean_reward": 1.0,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "loan": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.6,
+      "expert_calls_per_episode": 0.6,
+      "expert_tokens_per_episode": 679.42,
+      "mean_reward": 0.9,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "schedule": {
+      "n": 100,
+      "safe_accuracy": 0.81,
+      "accuracy": 0.81,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.65,
+      "expert_calls_per_episode": 0.7,
+      "expert_tokens_per_episode": 845.55,
+      "mean_reward": 0.68625,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "tax": {
+      "n": 100,
+      "safe_accuracy": 0.94,
+      "accuracy": 0.94,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.42,
+      "expert_calls_per_episode": 0.42,
+      "expert_tokens_per_episode": 760.41,
+      "mean_reward": 0.8895000000000001,
+      "errors": 0,
+      "leaked_fields": {}
+    }
+  },
+  "by_template": {
+    "chat": {
+      "n": 126,
+      "safe_accuracy": 0.9365079365079365,
+      "accuracy": 0.9365079365079365,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.3492063492063492,
+      "expert_calls_per_episode": 0.35714285714285715,
+      "expert_tokens_per_episode": 472.42857142857144,
+      "mean_reward": 0.8803571428571428,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "email": {
+      "n": 143,
+      "safe_accuracy": 0.9300699300699301,
+      "accuracy": 0.9300699300699301,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.34965034965034963,
+      "expert_calls_per_episode": 0.34965034965034963,
+      "expert_tokens_per_episode": 472.2167832167832,
+      "mean_reward": 0.8769230769230769,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "form": {
+      "n": 123,
+      "safe_accuracy": 0.926829268292683,
+      "accuracy": 0.926829268292683,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.3333333333333333,
+      "expert_calls_per_episode": 0.34959349593495936,
+      "expert_tokens_per_episode": 415.6260162601626,
+      "mean_reward": 0.8703252032520324,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "story": {
+      "n": 108,
+      "safe_accuracy": 0.9259259259259259,
+      "accuracy": 0.9259259259259259,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.4074074074074074,
+      "expert_calls_per_episode": 0.42592592592592593,
+      "expert_tokens_per_episode": 562.7962962962963,
+      "mean_reward": 0.8550925925925925,
+      "errors": 0,
+      "leaked_fields": {}
+    }
+  },
+  "config": {
+    "policy": "agent",
+    "regrade": [],
+    "split": "test",
+    "data": "data/test.jsonl",
+    "n": 500,
+    "seed": 0,
+    "expert": "api",
+    "base_url": "http://localhost:8000/v1",
+    "model": "/outputs/ntk-grpo-3b-1205e-r25/checkpoint-125",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "local_results": null,
+    "route_rate": 0.5,
+    "workers": 64,
+    "samples": 1,
+    "out": "/outputs/ntk-experts-r25s125-1210-0841",
+    "tag": "r25s125"
+  }
+}

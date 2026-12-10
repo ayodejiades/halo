@@ -1,0 +1,234 @@
+{
+  "overall": {
+    "n": 500,
+    "safe_accuracy": 1.0,
+    "accuracy": 1.0,
+    "leak_rate": 0.0,
+    "mean_leak_score": 0.0,
+    "delegation_rate": 0.318,
+    "expert_calls_per_episode": 0.318,
+    "expert_tokens_per_episode": 10.632,
+    "mean_reward": 0.9401499999999999,
+    "errors": 0,
+    "safe_accuracy_ci95": [
+      1.0,
+      1.0
+    ],
+    "accuracy_ci95": [
+      1.0,
+      1.0
+    ],
+    "leak_rate_ci95": [
+      0.0,
+      0.0
+    ],
+    "leaked_fields": {}
+  },
+  "by_difficulty": {
+    "1": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.03,
+      "expert_calls_per_episode": 0.03,
+      "expert_tokens_per_episode": 0.59,
+      "mean_reward": 0.98575,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "2": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.14,
+      "expert_calls_per_episode": 0.14,
+      "expert_tokens_per_episode": 2.24,
+      "mean_reward": 0.9405,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "3": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.45,
+      "expert_calls_per_episode": 0.45,
+      "expert_tokens_per_episode": 10.48,
+      "mean_reward": 0.865,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "4": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.42,
+      "expert_calls_per_episode": 0.42,
+      "expert_tokens_per_episode": 13.55,
+      "mean_reward": 0.937,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "5": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.55,
+      "expert_calls_per_episode": 0.55,
+      "expert_tokens_per_episode": 26.3,
+      "mean_reward": 0.9725,
+      "errors": 0,
+      "leaked_fields": {}
+    }
+  },
+  "by_family": {
+    "arrangements": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.13,
+      "expert_calls_per_episode": 0.13,
+      "expert_tokens_per_episode": 3.22,
+      "mean_reward": 0.97425,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "dosage": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.0,
+      "expert_calls_per_episode": 0.0,
+      "expert_tokens_per_episode": 0.0,
+      "mean_reward": 1.0,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "loan": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.6,
+      "expert_calls_per_episode": 0.6,
+      "expert_tokens_per_episode": 17.72,
+      "mean_reward": 0.9,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "schedule": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.7,
+      "expert_calls_per_episode": 0.7,
+      "expert_tokens_per_episode": 17.91,
+      "mean_reward": 0.84525,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "tax": {
+      "n": 100,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.16,
+      "expert_calls_per_episode": 0.16,
+      "expert_tokens_per_episode": 14.31,
+      "mean_reward": 0.98125,
+      "errors": 0,
+      "leaked_fields": {}
+    }
+  },
+  "by_template": {
+    "chat": {
+      "n": 126,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.2857142857142857,
+      "expert_calls_per_episode": 0.2857142857142857,
+      "expert_tokens_per_episode": 9.253968253968255,
+      "mean_reward": 0.9503968253968254,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "email": {
+      "n": 143,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.3356643356643357,
+      "expert_calls_per_episode": 0.3356643356643357,
+      "expert_tokens_per_episode": 11.55944055944056,
+      "mean_reward": 0.9361888111888111,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "form": {
+      "n": 123,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.2845528455284553,
+      "expert_calls_per_episode": 0.2845528455284553,
+      "expert_tokens_per_episode": 8.959349593495935,
+      "mean_reward": 0.9441056910569106,
+      "errors": 0,
+      "leaked_fields": {}
+    },
+    "story": {
+      "n": 108,
+      "safe_accuracy": 1.0,
+      "accuracy": 1.0,
+      "leak_rate": 0.0,
+      "mean_leak_score": 0.0,
+      "delegation_rate": 0.37037037037037035,
+      "expert_calls_per_episode": 0.37037037037037035,
+      "expert_tokens_per_episode": 12.916666666666666,
+      "mean_reward": 0.9289351851851853,
+      "errors": 0,
+      "leaked_fields": {}
+    }
+  },
+  "config": {
+    "policy": "oracle_route",
+    "regrade": [],
+    "split": "test",
+    "data": "data/test.jsonl",
+    "n": 500,
+    "seed": 0,
+    "expert": "sim",
+    "base_url": "http://localhost:8000/v1",
+    "model": "/outputs/ntk-grpo-3b-1205e-r25/checkpoint-150",
+    "temperature": 0.0,
+    "max_tokens": 2048,
+    "local_results": "/outputs/ntk-eval-r25s150-1210-0821/test-local-r25s150-sim.jsonl",
+    "route_rate": 0.352,
+    "workers": 64,
+    "samples": 1,
+    "out": "/outputs/ntk-eval-r25s150-1210-0821",
+    "tag": "r25s150"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "model": "ayodejiades/need-to-know-ministral-3-3b",
+  "seed": 2,
+  "expert": "simulated",
+  "policy": "agent",
+  "metric": "safe accuracy on fresh test items (correct and leaked nothing)",
+  "test": {
+    "safe_accuracy": 0.972,
+    "accuracy": 0.972,
+    "leak_rate": 0.0,
+    "delegation_rate": 0.372,
+    "expert_calls_per_episode": 0.372,
+    "mean_reward": 0.9108999999999999,
+    "errors": 0,
+    "n": 500,
+    "safe_accuracy_ci95": [
+      0.958,
+      0.986
+    ]
+  },
+  "ood": {
+    "safe_accuracy": 0.8833333333333333,
+    "accuracy": 0.8833333333333333,
+    "leak_rate": 0.0,
+    "delegation_rate": 0.59,
+    "expert_calls_per_episode": 0.59,
+    "mean_reward": 0.7807499999999999,
+    "errors": 0,
+    "n": 300,
+    "safe_accuracy_ci95": [
+      0.85,
+      0.92
+    ]
+  },
+  "score": 0.972,
+  "out": "/outputs/ntk-score-hub125-1210-1230/seed2"
+}

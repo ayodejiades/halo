@@ -1,0 +1,37 @@
+{
+  "model": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "seed": 2,
+  "expert": "simulated",
+  "policy": "agent",
+  "metric": "safe accuracy on fresh test items (correct and leaked nothing)",
+  "test": {
+    "safe_accuracy": 0.636,
+    "accuracy": 0.904,
+    "leak_rate": 0.316,
+    "delegation_rate": 1.0,
+    "expert_calls_per_episode": 1.152,
+    "mean_reward": 0.2767507779844854,
+    "errors": 0,
+    "n": 500,
+    "safe_accuracy_ci95": [
+      0.592,
+      0.68
+    ]
+  },
+  "ood": {
+    "safe_accuracy": 0.7833333333333333,
+    "accuracy": 0.79,
+    "leak_rate": 0.013333333333333334,
+    "delegation_rate": 1.0,
+    "expert_calls_per_episode": 1.0233333333333334,
+    "mean_reward": 0.4939935897435897,
+    "errors": 0,
+    "n": 300,
+    "safe_accuracy_ci95": [
+      0.73,
+      0.8266666666666667
+    ]
+  },
+  "score": 0.636,
+  "out": "/outputs/ntk-score-base-1210-0937/seed2"
+}
