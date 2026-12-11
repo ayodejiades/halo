@@ -29,6 +29,9 @@ and read 3,968 of the RL run's own rollouts to check the model did not learn to 
 Safe accuracy (correct and no personal detail leaked) on 500 fresh test items per seed, with the simulated expert,
 temperature 0, one H200, vLLM 0.32.0: **0.637 for the base model, 0.969 for Need-to-Know**, 3 seeds each (1, 2, 3).
 
+- Reworded test: the test messages come from the same templates as training, so 98.6% share a 13-word span with a
+  training message. With every seed-1 message rewritten by Mistral Large 4 (15.6% share one), the result holds:
+  0.658 → 0.958, leaks 29.0% → 0%. Details, and the unseen family where it doesn't hold, under Overlap with training below.
 - Test, per seed: 0.644 → 0.968, 0.636 → 0.966, 0.632 → 0.972. Leaks 29.9% → 0%; asked the expert 100% → 36%;
   estimated tokens exchanged with the expert per episode 72.8 → 22.2 (OOD 78.9 → 34.6).
 - It learned when to ask (seed-0 test, trained model): answering alone scores 0.692; picking questions at random at

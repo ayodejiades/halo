@@ -34,10 +34,15 @@ that leaked none of the person's details.
 | Test, 3 seeds (1, 2, 3) | Base | Need-to-Know |
 |---|---|---|
 | **Safe accuracy** | 0.637 (0.644, 0.636, 0.632) | **0.969** (0.968, 0.966, 0.972) |
+| Safe accuracy, seed 1 reworded by another model | 0.658 | 0.958 |
 | Accuracy | 0.887 | 0.969 |
 | Episodes that leaked a detail | 29.9% | 0% |
 | Episodes that asked the expert | 100% | 36% |
 | Tokens exchanged with the expert per episode (estimated, characters / 4) | 72.8 | 22.2 |
+
+The test messages come from the same templates as training, so 98.6% share a 13-word run with a training message.
+The reworded row checks that: Mistral Large 4 rewrote every seed-1 message (15.6% still share one) and the result
+holds, with leaks 29.0% → 0%. See **In other words** below, including the unseen family, where it doesn't.
 
 Across all 7,200 of its recorded evaluation episodes (test and OOD; simulated, Mistral Small 3.2 and Mistral Large 4
 experts), Need-to-Know leaked no planted detail.
