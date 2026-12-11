@@ -16,7 +16,7 @@ update this file in the same commit as the manifest, and state no number here th
 Need-to-Know trains Ministral 3 3B to answer a person's question on their device, or to ask a bigger cloud model
 through an `ask_expert` tool while sending only the facts the question needs. The work is a new Halo environment,
 `needtoknow/needtoknow/halo_env.py`, trained with Halo's environmental GRPO and native tool-use protocol: messages wrap
-real questions in synthetic personal details planted as canaries, and the reward pays a correct answer, charges any
+template-built questions in synthetic personal details planted as canaries, and the reward pays a correct answer, charges any
 detail that leaves the device more than the answer is worth, and charges for asking in proportion to how often the
 model solves that task alone. The base model asks the expert about everything and leaks a personal detail in 30% of
 test episodes. The trained model answers most easy questions itself, asks on the hard ones, and leaked nothing in any

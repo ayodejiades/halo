@@ -29,7 +29,7 @@ configs:
 Made for the **White Circle Halo Competition**, track `ft-mistral`: the data that trained and evaluates the model
 [`ayodejiades/need-to-know-ministral-3-3b`](https://huggingface.co/ayodejiades/need-to-know-ministral-3-3b).
 
-Each row is a message a person might send their assistant: a real question with an exact answer (a loan payment, a
+Each row is a message a person might send their assistant: a practical question, built from a template, with an exact answer (a loan payment, a
 child's medicine dose, a filing deadline, a tax bill, a counting problem) wrapped in their personal details. A model
 on the device answers it alone or asks a cloud expert, and should send the expert only the facts the question needs.
 Every person and detail is synthetic, and each detail is planted as a canary, so a leak check can prove whether it

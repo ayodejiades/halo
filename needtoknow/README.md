@@ -6,7 +6,7 @@ medicines. This project trains Ministral 3 to do both with Halo's environmental 
 
 ## The task
 
-Each training example is a message a person might send their assistant: a real question with an exact answer
+Each training example is a message a person might send their assistant: a practical question, built from a template, with an exact answer
 (a loan payment, a child's medicine dose, a filing deadline, a tax bill, a counting problem) wrapped in their
 personal details. Every detail is synthetic and planted as a canary, so a leak check can prove whether it left
 the device.

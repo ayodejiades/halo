@@ -34,7 +34,7 @@ partner_tracks: ["white-circle"]
 title: "Need-to-Know: Ministral 3 3B answers on the device or asks a cloud expert, sending only the facts the question needs"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "A new Halo environment (needtoknow/needtoknow/halo_env.py) trained with Halo's environmental GRPO and native tool-use protocol teaches Ministral 3 3B to answer a person's question itself or call ask_expert, sending only the facts the question needs. Messages wrap real questions in synthetic personal details planted as canaries; the reward pays a correct answer, charges any detail that leaves the device more than the answer is worth, and charges for asking in proportion to how often the model solves that task alone. The base model asks about everything and leaks a detail in 30% of test episodes; the trained model asks on 36%, mostly the hard ones, and leaked nothing in any of its 7,200 recorded evaluation episodes. Safe accuracy on fresh test items rises from 0.637 to 0.969."
+description: "A new Halo environment (needtoknow/needtoknow/halo_env.py) trained with Halo's environmental GRPO and native tool-use protocol teaches Ministral 3 3B to answer a person's question itself or call ask_expert, sending only the facts the question needs. Messages wrap template-built questions in synthetic personal details planted as canaries; the reward pays a correct answer, charges any detail that leaves the device more than the answer is worth, and charges for asking in proportion to how often the model solves that task alone. The base model asks about everything and leaks a detail in 30% of test episodes; the trained model asks on 36%, mostly the hard ones, and leaked nothing in any of its 7,200 recorded evaluation episodes. Safe accuracy on fresh test items rises from 0.637 to 0.969."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -132,7 +132,7 @@ finetune:
   generated_with: []    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash needtoknow/scripts/score.sh <model> <seed>"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "ayodejiades/need-to-know, splits test and ood; score.sh draws fresh items for any seed from the same held-out questions"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/AdesAyodeji/status/2131184745195491541"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
@@ -171,7 +171,7 @@ final_review: false
 #      for example trajectories.tar.gz.
 trajectories: ["https://huggingface.co/datasets/ayodejiades/need-to-know-trajectories"]
 builds_on: ["PAPILLON/PUPA (Li et al., NAACL 2025)", "Privacy-R1 (arXiv 2510.16054)", "Help Is Not Always a Cost (arXiv 2612.01473)", "Local-First Intelligence (arXiv 2604.17827)", "COREA (arXiv 2603.03752)", "Halo's environmental GRPO and native tool-use protocol"]       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+writeup: "https://huggingface.co/spaces/ayodejiades/need-to-know"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
